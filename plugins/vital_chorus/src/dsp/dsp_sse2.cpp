@@ -5,13 +5,12 @@
 
 #include "dsp_impl.hpp"
 
-namespace vital_chorus {
+namespace vital_chorus::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::SSE2>() {
-    return std::make_unique<DspImpl<simd::Inst::SSE2, simd::Float128>>();
+std::unique_ptr<Idsp> CreateSse2Dsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace vital_chorus
+} // namespace vital_chorus::dsp_detail
 
 #endif

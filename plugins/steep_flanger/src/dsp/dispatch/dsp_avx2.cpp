@@ -5,13 +5,12 @@
 
 #include "../dsp_impl.hpp"
 
-namespace steep_flanger {
+namespace steep_flanger::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::AVX2>() {
-    return std::make_unique<DspImpl<simd::Inst::AVX2, simd::Float256>>();
+std::unique_ptr<Idsp> CreateAvx2Dsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace steep_flanger
+} // namespace steep_flanger::dsp_detail
 
 #endif

@@ -3,6 +3,7 @@
 # ------------------------------------------------------------
 
 add_library(pluginshared INTERFACE)
+include(pluginshared/cmake/SimdSources.cmake)
 
 target_include_directories(pluginshared
     INTERFACE

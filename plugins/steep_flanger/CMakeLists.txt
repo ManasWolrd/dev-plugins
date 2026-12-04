@@ -52,7 +52,6 @@ target_sources(${PLUGIN_NAME}
     src/ui/plugin_ui.cpp
     src/ui/spectral_view.cpp
     src/ui/time_view.cpp
-    src/dsp/dispatch/dispatch.cpp
 )
 
 target_include_directories(${PLUGIN_NAME}
@@ -84,53 +83,13 @@ target_link_libraries(${PLUGIN_NAME}
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
-    cpp_simd_detector
 )
 
 # ------------------------------------------------------------
 # simd dispatch
 # ------------------------------------------------------------
-if(APPLE)
-    # Each dsp_*.cpp self-selects its architecture via __x86_64__ / __aarch64__,
-    # so all files can be unconditionally added even for universal binaries.
-    if("arm64" IN_LIST CMAKE_OSX_ARCHITECTURES)
-        target_sources(${PLUGIN_NAME}
-            PRIVATE
-            src/dsp/dispatch/dsp_neon.cpp
-        )
-        set_source_files_properties("src/dsp/dispatch/dsp_neon.cpp" PROPERTIES COMPILE_FLAGS "-ffast-math -Wno-nan-infinity-disabled")
-    endif()
+plugin_add_simd_sources(${PLUGIN_NAME} src/dsp/dispatch)
 
-    if("x86_64" IN_LIST CMAKE_OSX_ARCHITECTURES)
-        target_sources(${PLUGIN_NAME}
-            PRIVATE
-            src/dsp/dispatch/dsp_avx2.cpp
-            src/dsp/dispatch/dsp_avx.cpp
-            src/dsp/dispatch/dsp_sse4.cpp
-            src/dsp/dispatch/dsp_sse2.cpp
-            src/dsp/dispatch/dsp_avx2_fma.cpp
-        )
-        set_source_files_properties("src/dsp/dispatch/dsp_sse2.cpp" PROPERTIES COMPILE_FLAGS "-msse2 -ffast-math -Wno-nan-infinity-disabled")
-        set_source_files_properties("src/dsp/dispatch/dsp_sse4.cpp" PROPERTIES COMPILE_FLAGS "-msse4.1 -ffast-math -Wno-nan-infinity-disabled")
-        set_source_files_properties("src/dsp/dispatch/dsp_avx.cpp" PROPERTIES COMPILE_FLAGS "-mavx -ffast-math -Wno-nan-infinity-disabled")
-        set_source_files_properties("src/dsp/dispatch/dsp_avx2.cpp" PROPERTIES COMPILE_FLAGS "-mavx2 -ffast-math -Wno-nan-infinity-disabled")
-        set_source_files_properties("src/dsp/dispatch/dsp_avx2_fma.cpp" PROPERTIES COMPILE_FLAGS "-mavx2 -mfma -ffast-math -Wno-nan-infinity-disabled")
-    endif()
-else()
-    target_sources(${PLUGIN_NAME}
-        PRIVATE
-        src/dsp/dispatch/dsp_avx2_fma.cpp
-        src/dsp/dispatch/dsp_avx2.cpp
-        src/dsp/dispatch/dsp_avx.cpp
-        src/dsp/dispatch/dsp_sse4.cpp
-        src/dsp/dispatch/dsp_sse2.cpp
-    )
-    set_source_files_properties("src/dsp/dispatch/dsp_sse2.cpp" PROPERTIES COMPILE_FLAGS "-msse2 -ffast-math -Wno-nan-infinity-disabled")
-    set_source_files_properties("src/dsp/dispatch/dsp_sse4.cpp" PROPERTIES COMPILE_FLAGS "-msse4.1 -ffast-math -Wno-nan-infinity-disabled")
-    set_source_files_properties("src/dsp/dispatch/dsp_avx.cpp" PROPERTIES COMPILE_FLAGS "-mavx -ffast-math -Wno-nan-infinity-disabled")
-    set_source_files_properties("src/dsp/dispatch/dsp_avx2.cpp" PROPERTIES COMPILE_FLAGS "-mavx2 -ffast-math -Wno-nan-infinity-disabled")
-    set_source_files_properties("src/dsp/dispatch/dsp_avx2_fma.cpp" PROPERTIES COMPILE_FLAGS "-mavx2 -mfma -ffast-math -Wno-nan-infinity-disabled")
-endif()
 
 # ------------------------------------------------------------
 # resource

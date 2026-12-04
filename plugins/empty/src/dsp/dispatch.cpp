@@ -1,31 +1,32 @@
+#include "dsp_factory.hpp"
+
 #include <simd_detector.h>
-#include "idsp.hpp"
 
 namespace empty {
 
 std::unique_ptr<Idsp> CreateDsp() {
+#if defined(__aarch64__) || defined(_M_ARM64)
+    return dsp_detail::CreateNeonDsp();
+#elif defined(__x86_64__) || defined(_M_X64)
     using IS = simd_detector::InstructionSet;
 
-#if defined(__aarch64__) || defined(_M_ARM64)
-    return CreateDspImpl<simd::Inst::NEON>();
-#elif defined(__x86_64__) || defined(_M_X64)
     if (simd_detector::is_supported(IS::AVX2)) {
         if (simd_detector::is_supported(IS::FMA3)) {
-            return CreateDspImpl<simd::Inst::FMA>();
+            return dsp_detail::CreateAvx2FmaDsp();
         }
         else {
-            return CreateDspImpl<simd::Inst::AVX2>();
+            return dsp_detail::CreateAvx2Dsp();
         }
     }
     if (simd_detector::is_supported(IS::AVX)) {
-        return CreateDspImpl<simd::Inst::AVX>();
+        return dsp_detail::CreateAvxDsp();
     }
     if (simd_detector::is_supported(IS::SSE4_1)) {
-        return CreateDspImpl<simd::Inst::SSE4>();
+        return dsp_detail::CreateSse4Dsp();
     }
-    return CreateDspImpl<simd::Inst::SSE2>();
+    return dsp_detail::CreateSse2Dsp();
 #else
-#error "unsupport platform"
+#error "unsupported platform"
 #endif
 }
 

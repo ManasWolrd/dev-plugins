@@ -2,17 +2,18 @@
 #include <memory>
 #include <qwqdsp/convert.hpp>
 #include "global.hpp"
-#include "idsp.hpp"
+#include "dsp_factory.hpp"
 #include "pluginshared/align_allocator.hpp"
 #include "pluginshared/dsp/delay_line_multiple.hpp"
 #include "pluginshared/dsp/delay_line_single.hpp"
 #include "pluginshared/dsp/one_pole_tpt.hpp"
-#include "pluginshared/simd/simd.hpp"
+#include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
 namespace vital_reverb {
+namespace {
 
 static constexpr float kT60Amplitude = 0.001f;
 static constexpr float kAllpassFeedback = 0.6f;
@@ -899,6 +900,8 @@ private:
     float fs_ratio_{};
     float buffer_scale_ratio_{};
 };
+
+} // namespace
 
 } // namespace vital_reverb
 

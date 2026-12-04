@@ -7,7 +7,7 @@ enum class Inst {
     SSE4,
     AVX,
     AVX2,
-    FMA,
+    AVX2_FMA,
     NEON
 };
 

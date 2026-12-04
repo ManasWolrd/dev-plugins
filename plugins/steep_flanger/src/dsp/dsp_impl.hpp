@@ -5,14 +5,16 @@
 #include "dsp_shared.hpp"
 #include "fir_dsp.hpp"
 #include "global.hpp"
-#include "idsp.hpp"
+#include "dsp_factory.hpp"
 #include "iir_dsp.hpp"
 #include "params.hpp"
+#include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
 namespace steep_flanger {
+namespace {
 
 // ------------------------------------------------------------
 // DspImpl
@@ -115,6 +117,8 @@ private:
     FirDsp<inst, SimdT> fir_{shared_};
     IirDsp<inst, SimdT> iir_{shared_};
 };
+
+} // namespace
 
 } // namespace steep_flanger
 

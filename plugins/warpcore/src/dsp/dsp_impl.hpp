@@ -3,13 +3,14 @@
 #include <cassert>
 #include <numbers>
 #include "global.hpp"
-#include "idsp.hpp"
-#include "pluginshared/simd/simd.hpp"
+#include "dsp_factory.hpp"
+#include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
 namespace warpcore {
+namespace {
 
 template <simd::Inst inst, class SimdT>
 struct Tdf2LaneN {
@@ -843,6 +844,8 @@ private:
     float analog_fmul_{};
     Tdf2LaneN<inst, SimdT> tdf2_;
 };
+
+} // namespace
 
 } // namespace warpcore
 

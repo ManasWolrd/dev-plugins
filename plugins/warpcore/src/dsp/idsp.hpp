@@ -2,7 +2,6 @@
 #include <simd_detector.h>
 #include <memory>
 #include <string_view>
-#include "pluginshared/simd/inst.hpp"
 
 namespace warpcore {
 
@@ -37,9 +36,6 @@ public:
 };
 
 using DspHanle = std::unique_ptr<Idsp>;
-
-template <simd::Inst inst>
-std::unique_ptr<Idsp> CreateDspImpl();
 
 std::unique_ptr<Idsp> CreateDsp();
 

@@ -6,75 +6,7 @@
 #include <cstddef>
 #include <type_traits>
 
-// ------------------------------------------------------------
-// fuck marco
-// ------------------------------------------------------------
-
-#ifdef SIMD_USE_SSE2
-#include <emmintrin.h>
-#define SIMD_USE_FLOAT128
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_SSE2
-#endif
-
-#ifdef SIMD_USE_SSE4
-#include <emmintrin.h>
-#include <smmintrin.h>
-#define SIMD_USE_FLOAT128
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_SSE2
-#define SIMD_HAS_SSE4
-#endif
-
-#ifdef SIMD_USE_AVX
-#include <emmintrin.h>
-#include <immintrin.h>
-#include <smmintrin.h>
-#define SIMD_USE_FLOAT256
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_FLOAT256
-#define SIMD_HAS_SSE2
-#define SIMD_HAS_SSE4
-#define SIMD_HAS_AVX
-#endif
-
-#ifdef SIMD_USE_AVX2
-#include <emmintrin.h>
-#include <immintrin.h>
-#include <smmintrin.h>
-#define SIMD_USE_FLOAT256
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_FLOAT256
-#define SIMD_HAS_SSE2
-#define SIMD_HAS_SSE4
-#define SIMD_HAS_AVX
-#define SIMD_HAS_AVX2
-#endif
-
-#ifdef SIMD_USE_FMA
-#include <emmintrin.h>
-#include <immintrin.h>
-#include <smmintrin.h>
-#define SIMD_USE_FLOAT256
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_FLOAT256
-#define SIMD_HAS_SSE2
-#define SIMD_HAS_SSE4
-#define SIMD_HAS_AVX
-#define SIMD_HAS_AVX2
-#define SIMD_HAS_FMA
-#endif
-
-#ifdef SIMD_USE_NEON
-#include <arm_neon.h>
-#define SIMD_USE_FLOAT128
-#define SIMD_HAS_FLOAT128
-#define SIMD_HAS_NEON
-#endif
-
-// ------------------------------------------------------------
-// begin
-// ------------------------------------------------------------
+#include "config.hpp"
 
 namespace simd {
 #if defined(__clang__)
@@ -138,24 +70,24 @@ static inline Float256 ToFloat(Int256 x) noexcept {
 }
 
 static inline Float128 Frac(Float128 x_) noexcept {
-#if defined(SIMD_USE_AVX2) || defined(SIMD_USE_AVX) || defined(SIMD_USE_FMA) || defined(SIMD_USE_SSE4)
+#if defined(SIMD_HAS_SSE4)
     __m128 x = (__m128)x_;
     __m128 y = _mm_sub_ps(x, _mm_floor_ps(x));
     return (Float128)y;
-#elif defined(SIMD_USE_SSE2)
+#elif defined(SIMD_HAS_SSE2)
     return x_ - ToFloat(ToInt(x_));
-#elif defined(SIMD_USE_NEON) && defined(__aarch64__)
+#elif defined(SIMD_HAS_NEON) && defined(__aarch64__)
     float32x4_t x = (float32x4_t)x_;
     float32x4_t y = vsubq_f32(x, vrndmq_f32(x));
     return (Float128)y;
-#elif defined(SIMD_USE_NEON)
+#elif defined(SIMD_HAS_NEON)
     return x_ - ToFloat(ToInt(x_));
 #else
     return Float128{x_[0] - floorf(x_[0]), x_[1] - floorf(x_[1]), x_[2] - floorf(x_[2]), x_[3] - floorf(x_[3])};
 #endif
 }
 static inline Float256 Frac(Float256 x) noexcept {
-#if defined(SIMD_USE_AVX2) || defined(SIMD_USE_AVX) || defined(SIMD_USE_FMA)
+#if defined(SIMD_HAS_AVX)
     __m256 x_ = (__m256)x;
     return (Float256)_mm256_sub_ps(x_, _mm256_floor_ps(x_));
 #else
@@ -164,16 +96,16 @@ static inline Float256 Frac(Float256 x) noexcept {
 }
 
 static inline Float128 Sqrt(Float128 x) noexcept {
-#if defined(SIMD_USE_SSE2) || defined(SIMD_USE_SSE4) || defined(SIMD_USE_AVX) || defined(SIMD_USE_AVX2) || defined(SIMD_USE_FMA)
+#if defined(SIMD_HAS_SSE2)
     return (Float128)_mm_sqrt_ps((__m128)x);
-#elif defined(SIMD_USE_NEON) && defined(__aarch64__)
+#elif defined(SIMD_HAS_NEON) && defined(__aarch64__)
     return (Float128)vsqrtq_f32((float32x4_t)x);
 #else
     return Float128{std::sqrt(x[0]), std::sqrt(x[1]), std::sqrt(x[2]), std::sqrt(x[3])};
 #endif
 }
 static inline Float256 Sqrt(Float256 x) noexcept {
-#if defined(SIMD_USE_AVX) || defined(SIMD_USE_AVX2) || defined(SIMD_USE_FMA)
+#if defined(SIMD_HAS_AVX)
     return (Float256)_mm256_sqrt_ps((__m256)x);
 #else
     return Float256{std::sqrt(x[0]), std::sqrt(x[1]), std::sqrt(x[2]), std::sqrt(x[3]),

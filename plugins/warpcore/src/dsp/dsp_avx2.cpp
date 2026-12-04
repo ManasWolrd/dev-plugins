@@ -5,13 +5,12 @@
 
 #include "dsp_impl.hpp"
 
-namespace warpcore {
+namespace warpcore::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::AVX2>() {
-    return std::make_unique<DspImpl<simd::Inst::AVX2, simd::Float256>>();
+std::unique_ptr<Idsp> CreateAvx2Dsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace warpcore
+} // namespace warpcore::dsp_detail
 
 #endif

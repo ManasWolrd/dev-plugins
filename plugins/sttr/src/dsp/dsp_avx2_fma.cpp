@@ -1,17 +1,16 @@
 #if defined(__x86_64__) || defined(_M_X64)
 
 #define SIMD_USE_FMA
-#define INST_NAME "FMA"
+#define INST_NAME "fma"
 
 #include "dsp_impl.hpp"
 
-namespace sttr {
+namespace sttr::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::FMA>() {
-    return std::make_unique<DspImpl<simd::Inst::FMA, simd::Float256>>();
+std::unique_ptr<Idsp> CreateAvx2FmaDsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace sttr
+} // namespace sttr::dsp_detail
 
 #endif

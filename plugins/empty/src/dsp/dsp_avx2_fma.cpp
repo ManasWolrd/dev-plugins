@@ -5,13 +5,12 @@
 
 #include "dsp_impl.hpp"
 
-namespace empty {
+namespace empty::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::FMA>() {
-    return std::make_unique<DspImpl<simd::Inst::FMA, simd::Float256>>();
+std::unique_ptr<Idsp> CreateAvx2FmaDsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace empty
+} // namespace empty::dsp_detail
 
 #endif

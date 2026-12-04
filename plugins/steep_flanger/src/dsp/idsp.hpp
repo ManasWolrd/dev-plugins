@@ -2,7 +2,6 @@
 #include <juce_core/juce_core.h>
 #include <memory>
 #include <string_view>
-#include "pluginshared/simd/inst.hpp"
 
 namespace juce {
 class AudioPlayHead;
@@ -28,9 +27,6 @@ public:
 };
 
 using DspHanle = std::unique_ptr<Idsp>;
-
-template <simd::Inst inst>
-std::unique_ptr<Idsp> CreateDspImpl();
 
 std::unique_ptr<Idsp> CreateDsp();
 

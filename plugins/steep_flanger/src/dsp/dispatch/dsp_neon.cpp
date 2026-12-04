@@ -5,13 +5,12 @@
 
 #include "../dsp_impl.hpp"
 
-namespace steep_flanger {
+namespace steep_flanger::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::NEON>() {
-    return std::make_unique<DspImpl<simd::Inst::NEON, simd::Float128>>();
+std::unique_ptr<Idsp> CreateNeonDsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace steep_flanger
+} // namespace steep_flanger::dsp_detail
 
 #endif

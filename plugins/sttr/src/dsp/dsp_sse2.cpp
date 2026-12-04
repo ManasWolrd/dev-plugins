@@ -1,17 +1,16 @@
 #if defined(__x86_64__) || defined(_M_X64)
 
 #define SIMD_USE_SSE2
-#define INST_NAME "SSE2"
+#define INST_NAME "sse2"
 
 #include "dsp_impl.hpp"
 
-namespace sttr {
+namespace sttr::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::SSE2>() {
-    return std::make_unique<DspImpl<simd::Inst::SSE2, simd::Float128>>();
+std::unique_ptr<Idsp> CreateSse2Dsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace sttr
+} // namespace sttr::dsp_detail
 
 #endif

@@ -1,11 +1,12 @@
 #pragma once
-#include "idsp.hpp"
-#include "pluginshared/simd/simd.hpp"
+#include "dsp_factory.hpp"
+#include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
 namespace empty {
+namespace {
 
 template <simd::Inst inst, class SimdT>
 class DspImpl : public Idsp {
@@ -25,6 +26,8 @@ public:
     }
 private:
 };
+
+} // namespace
 
 } // namespace empty
 

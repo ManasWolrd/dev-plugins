@@ -1,17 +1,16 @@
 #if defined(__x86_64__) || defined(_M_X64)
 
 #define SIMD_USE_SSE4
-#define INST_NAME "SSE4"
+#define INST_NAME "sse4"
 
 #include "dsp_impl.hpp"
 
-namespace sttr {
+namespace sttr::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::SSE4>() {
-    return std::make_unique<DspImpl<simd::Inst::SSE4, simd::Float128>>();
+std::unique_ptr<Idsp> CreateSse4Dsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace sttr
+} // namespace sttr::dsp_detail
 
 #endif

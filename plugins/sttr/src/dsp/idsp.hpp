@@ -2,8 +2,6 @@
 #include <memory>
 #include <string_view>
 
-#include "pluginshared/simd/inst.hpp"
-
 namespace sttr {
 
 /** All parameters in one struct — set atomically via SetParameters(). */
@@ -39,9 +37,6 @@ public:
 };
 
 using DspHandle = std::unique_ptr<Idsp>;
-
-template <simd::Inst inst>
-std::unique_ptr<Idsp> CreateDspImpl();
 
 std::unique_ptr<Idsp> CreateDsp();
 

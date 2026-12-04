@@ -3,12 +3,13 @@
 #include <cmath>
 
 #include "global.hpp"
-#include "idsp.hpp"
-#include "pluginshared/simd/simd.hpp"
+#include "dsp_factory.hpp"
+#include "pluginshared/simd/selected.hpp"
 #include "shortcircuit_sinc_delayline.hpp"
 #include "window_kaiser.hpp"
 
 namespace sttr {
+namespace {
 
 // ------------------------------------------------------------
 /** Delay-line based granular processor (STTR algorithm).
@@ -232,5 +233,7 @@ void DspImpl<inst, SimdT>::ProcessGrains(float* left, float* right, int numSampl
         right[n] = Interp(dry[1], sumR, mix);
     }
 }
+
+} // namespace
 
 } // namespace sttr

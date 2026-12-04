@@ -5,13 +5,12 @@
 
 #include "dsp_impl.hpp"
 
-namespace vital_reverb {
+namespace vital_reverb::dsp_detail {
 
-template <>
-std::unique_ptr<Idsp> CreateDspImpl<simd::Inst::AVX>() {
-    return std::make_unique<DspImpl<simd::Inst::AVX, simd::Float256>>();
+std::unique_ptr<Idsp> CreateAvxDsp() {
+    return std::make_unique<DspImpl<simd::kSelectedInst, simd::SelectedFloat>>();
 }
 
-} // namespace vital_reverb
+} // namespace vital_reverb::dsp_detail
 
 #endif

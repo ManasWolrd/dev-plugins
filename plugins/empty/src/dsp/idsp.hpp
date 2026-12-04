@@ -3,7 +3,6 @@
 #include <array>
 #include <memory>
 #include <string_view>
-#include "pluginshared/simd/inst.hpp"
 
 namespace empty {
 
@@ -21,9 +20,6 @@ public:
 };
 
 using DspHanle = std::unique_ptr<Idsp>;
-
-template <simd::Inst inst>
-std::unique_ptr<Idsp> CreateDspImpl();
 
 std::unique_ptr<Idsp> CreateDsp();
 

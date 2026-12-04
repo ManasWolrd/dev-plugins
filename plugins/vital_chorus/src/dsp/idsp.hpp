@@ -4,7 +4,6 @@
 #include <memory>
 #include <string_view>
 #include "juce_audio_basics/juce_audio_basics.h"
-#include "pluginshared/simd/inst.hpp"
 #include "global.hpp"
 
 namespace vital_chorus {
@@ -38,9 +37,6 @@ public:
 };
 
 using DspHandle = std::unique_ptr<Idsp>;
-
-template <simd::Inst inst>
-std::unique_ptr<Idsp> CreateDspImpl();
 
 std::unique_ptr<Idsp> CreateDsp();
 

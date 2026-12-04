@@ -5,14 +5,15 @@
 #include <span>
 #include "../global.hpp"
 #include "../param.hpp"
-#include "idsp.hpp"
+#include "dsp_factory.hpp"
 #include "pluginshared/dsp/delay_line_multiple.hpp"
-#include "pluginshared/simd/simd.hpp"
+#include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 
 namespace vital_chorus {
+namespace {
 
 template <simd::Inst inst, class SimdType>
 class ParalleOnePoleTPT {
@@ -478,6 +479,8 @@ private:
     // UI 可视化读取（chorus_view 30Hz 刷新）
     simd::Array<SimdType, kMaxVectorCount> delay_ms_{};
 };
+
+} // namespace
 
 } // namespace vital_chorus
 
