@@ -92,6 +92,9 @@ jobs:
           os: ubuntu-22.04
           pluginval-binary: ./pluginval
           artifact_name: plugin-linux
+        - name: Linux ARM64
+          os: ubuntu-24.04-arm
+          artifact_name: plugin-linux-arm64
         - name: macOS Universal
           os: macos-26
           macos_arch: "arm64;x86_64"
@@ -102,17 +105,20 @@ jobs:
           wix_arch: x64
           pluginval-binary: ./pluginval.exe
           artifact_name: plugin-win
+        - name: Windows ARM64
+          os: windows-11-arm
+          artifact_name: plugin-win-arm64
 
     steps:
     ##### prepare compiler and dependency #####
     ### windows
     - name: Install IPP (Windows)
-      if: runner.os == 'Windows'
+      if: runner.os == 'Windows' && runner.arch == 'X64'
       run: |
         nuget install intelipp.static.win-x64 -Version 2022.3.0.387
 
     - name: Install Clang
-      if: runner.os == 'Windows'
+      if: runner.os == 'Windows' && runner.arch == 'X64'
       uses: egor-tensin/setup-clang@v2
       with:
         version: latest
@@ -120,24 +126,20 @@ jobs:
         cc: 1
 
     ### linux
-    # This also starts up our "fake" display Xvfb, needed for pluginval
-    - name: Install Deps (Linux)
+    - name: Install JUCE dependencies (Linux)
       if: runner.os == 'Linux'
       run: |
-        sudo apt update
-        sudo apt-get install libx11-dev libfreetype-dev libfontconfig1-dev libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev
+        sudo apt-get update
+        sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev xvfb ninja-build
+        sudo /usr/bin/Xvfb $DISPLAY &
 
-    # from pamplejuce
-    - name: Install JUCE's Linux Deps
-      # Thanks to McMartin & co https://forum.juce.com/t/list-of-juce-dependencies-under-linux/15121/44
-      if: runner.os == 'Linux'
+    - name: Install IPP (Linux x64)
+      if: runner.os == 'Linux' && runner.arch == 'X64'
       run: |
-        # IPP stuff
         wget -O- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/oneapi-archive-keyring.gpg > /dev/null
         echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" | sudo tee /etc/apt/sources.list.d/oneAPI.list
-
-        sudo apt-get update && sudo apt install libasound2-dev libx11-dev libxinerama-dev libxext-dev libfreetype6-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev xvfb ninja-build intel-oneapi-ipp-devel
-        sudo /usr/bin/Xvfb $DISPLAY &
+        sudo apt-get update
+        sudo apt-get install -y intel-oneapi-ipp-devel
 
     ### macos
     - name: Install Dependencies
@@ -162,7 +164,12 @@ jobs:
     - name: Build (Windows)
       if: runner.os == 'Windows'
       run: |
-        cmake -G "Ninja" -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DBUILD_STANDALONE=OFF -DCPP_SIMD_DETECTOR_BUILD_EXAMPLES=OFF -DQWQDSP_BUILD_TESTS=OFF -DIPP_SHARED=OFF -DBUILD_IN_CI=TRUE -DCI_PLUGIN_TARGET=${{ needs.parse_commit.outputs.plugin_folder }} -S . -B ./build
+        $targetOptions = @()
+        if ($env:RUNNER_ARCH -eq 'ARM64') {
+          $targetOptions = @('-DCMAKE_C_COMPILER_TARGET=aarch64-pc-windows-msvc', '-DCMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc')
+        }
+        cmake -G "Ninja" -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DBUILD_STANDALONE=OFF -DCPP_SIMD_DETECTOR_BUILD_EXAMPLES=OFF -DQWQDSP_BUILD_TESTS=OFF -DIPP_SHARED=OFF -DBUILD_IN_CI=TRUE -DCI_PLUGIN_TARGET=${{ needs.parse_commit.outputs.plugin_folder }} @targetOptions -S . -B ./build
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         cmake --build ./build --target ${{ needs.parse_commit.outputs.plugin_name }}_All --config Release
 
     - name: Build (MacOS)
@@ -194,6 +201,7 @@ jobs:
         fi
 
     - name: Pluginval setup
+      if: runner.os != 'macOS' && runner.arch == 'X64'
       shell: bash
       run: |
         curl -LO "https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_${{ runner.os }}.zip"
@@ -218,7 +226,7 @@ jobs:
         format: YYYYMMDD
 
     - name: Run Pluginval Validation (Windows & Linux)
-      if: runner.os != 'macOS'
+      if: runner.os != 'macOS' && runner.arch == 'X64'
       shell: bash
       run: |
         TEST_TARGET="${{ env.VST3_PATH }}"
@@ -227,6 +235,27 @@ jobs:
         STRICTNESS_LEVEL: 10
         REPEAT: 3
         TIMEOUT_MS: 300000
+
+    - name: Verify VST3 binary (Linux ARM64)
+      if: runner.os == 'Linux' && runner.arch == 'ARM64'
+      shell: bash
+      run: |
+        test -n "$VST3_PATH"
+        binary=$(find "$VST3_PATH/Contents" -type f -name '*.so' -print -quit)
+        test -n "$binary"
+        readelf -h "$binary" | grep -E 'Machine:.*AArch64'
+
+    - name: Verify VST3 binary (Windows ARM64)
+      if: runner.os == 'Windows' && runner.arch == 'ARM64'
+      shell: pwsh
+      run: |
+        if (-not $env:VST3_PATH) { throw "VST3 bundle not found" }
+        $binary = Get-ChildItem -LiteralPath $env:VST3_PATH -File -Recurse -Filter '*.vst3' | Select-Object -First 1
+        if (-not $binary) { throw "VST3 binary not found" }
+        $headers = llvm-readobj --file-headers $binary.FullName
+        if ($LASTEXITCODE -ne 0 -or -not ($headers -match 'Machine: IMAGE_FILE_MACHINE_ARM64\b')) {
+          throw "Expected an ARM64 VST3 binary: $($binary.FullName)"
+        }
 
     - name: Prepare AU validations (macOS)
       if: runner.os == 'macOS'
