@@ -1,4 +1,6 @@
-#if defined(__x86_64__) || defined(_M_X64)
+#include "pluginshared/simd/platform.hpp"
+
+#if PLUGINSHARED_ARCH_X86_64
 
 #define SIMD_USE_SSE4
 #define INST_NAME "SSE4"

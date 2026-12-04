@@ -1,13 +1,14 @@
 #include "dsp_factory.hpp"
+#include "pluginshared/simd/platform.hpp"
 
 #include <simd_detector.h>
 
 namespace vital_chorus {
 
 std::unique_ptr<Idsp> CreateDsp() {
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if PLUGINSHARED_SUPPORTED_ARM64
     return dsp_detail::CreateNeonDsp();
-#elif defined(__x86_64__) || defined(_M_X64)
+#elif PLUGINSHARED_ARCH_X86_64
     using IS = simd_detector::InstructionSet;
 
     if (simd_detector::is_supported(IS::AVX2)) {

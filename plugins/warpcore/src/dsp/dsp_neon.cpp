@@ -1,4 +1,6 @@
-#if defined(__aarch64__) || defined(_M_ARM64)
+#include "pluginshared/simd/platform.hpp"
+
+#if PLUGINSHARED_SUPPORTED_ARM64
 
 #define SIMD_USE_NEON
 #define INST_NAME "NEON"

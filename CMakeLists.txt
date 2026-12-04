@@ -36,10 +36,18 @@ add_subdirectory(libs/cpp_simd_detector)
 set(QWQDSP_BUILD_TESTS OFF)
 add_subdirectory(libs/qwqdsp)
 
+if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID)
+    string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" target_processor)
+else()
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" target_processor)
+endif()
 if(APPLE)
     message(STATUS "qwqdsp: Using Apple Accelerate")
     target_link_libraries(qwqdsp INTERFACE "-framework Accelerate")
     target_compile_definitions(qwqdsp INTERFACE QWQDSP_HAVE_ACCELERATE)
+
+elseif(target_processor MATCHES "^(aarch64|arm64)$")
+    message(STATUS "qwqdsp: Using Ooura FFT on ${CMAKE_SYSTEM_NAME} ARM64")
 
 else()
     # Try system IPP first

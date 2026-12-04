@@ -7,6 +7,7 @@
 #include <type_traits>
 
 #include "config.hpp"
+#include "platform.hpp"
 
 namespace simd {
 #if defined(__clang__)
@@ -76,7 +77,7 @@ static inline Float128 Frac(Float128 x_) noexcept {
     return (Float128)y;
 #elif defined(SIMD_HAS_SSE2)
     return x_ - ToFloat(ToInt(x_));
-#elif defined(SIMD_HAS_NEON) && defined(__aarch64__)
+#elif defined(SIMD_HAS_NEON) && PLUGINSHARED_ARCH_ARM64
     float32x4_t x = (float32x4_t)x_;
     float32x4_t y = vsubq_f32(x, vrndmq_f32(x));
     return (Float128)y;
@@ -98,7 +99,7 @@ static inline Float256 Frac(Float256 x) noexcept {
 static inline Float128 Sqrt(Float128 x) noexcept {
 #if defined(SIMD_HAS_SSE2)
     return (Float128)_mm_sqrt_ps((__m128)x);
-#elif defined(SIMD_HAS_NEON) && defined(__aarch64__)
+#elif defined(SIMD_HAS_NEON) && PLUGINSHARED_ARCH_ARM64
     return (Float128)vsqrtq_f32((float32x4_t)x);
 #else
     return Float128{std::sqrt(x[0]), std::sqrt(x[1]), std::sqrt(x[2]), std::sqrt(x[3])};
