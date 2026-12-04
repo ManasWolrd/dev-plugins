@@ -221,6 +221,8 @@ struct CascadeBPSVF {
         for (int i = 0; i < static_cast<int>(kNumFilters / 2); ++i) {
             svf_[static_cast<size_t>(i)].Tick<kOnlyPole>(l, r);
         }
+        l *= output_gain_;
+        r *= output_gain_;
     }
 
     void Reset() noexcept {
@@ -229,7 +231,12 @@ struct CascadeBPSVF {
         }
     }
 
+    void SetOutputGain(qwqdsp_simd_element::PackFloat<4> const& gain) noexcept {
+        output_gain_ = gain;
+    }
+
     std::array<TwoBandSVF, 3> svf_;
+    qwqdsp_simd_element::PackFloat<4> output_gain_{};
 };
 
 enum eChannelVocoderMap {

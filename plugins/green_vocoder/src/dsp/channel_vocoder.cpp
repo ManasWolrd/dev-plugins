@@ -194,6 +194,7 @@ struct Bandpass12 {
         // // this Q only works for a order4 bandpass to create -6dB gain
         auto Q = f0 / qwqdsp_simd_element::PackOps::Abs(f2 - f1);
         svf.svf_[0].MakeBandpass(f0, Q, f0, Q);
+        svf.SetOutputGain(qwqdsp_simd_element::PackFloat<4>::vBroadcast(1.0f));
 
         // auto half_power = std::sqrt(std::numbers::sqrt2_v<float> / 2.0f);
         // auto w_pow_2 = qwqdsp_simd_element::PackOps::X2(f1 / f0);
@@ -229,6 +230,7 @@ struct StackButterworth24 {
                / qwqdsp_simd_element::PackOps::Abs(w_pow_2 - 1.0f);
         svf.svf_[0].MakeBandpass(f0, Q, f0, Q);
         svf.svf_[1].MakeBandpass(f0, Q, f0, Q);
+        svf.SetOutputGain(qwqdsp_simd_element::PackFloat<4>::vBroadcast(1.0f));
     }
 };
 
@@ -247,6 +249,7 @@ struct StackButterworth36 {
         svf.svf_[0].MakeBandpass(f0, Q, f0, Q);
         svf.svf_[1].MakeBandpass(f0, Q, f0, Q);
         svf.svf_[2].MakeBandpass(f0, Q, f0, Q);
+        svf.SetOutputGain(qwqdsp_simd_element::PackFloat<4>::vBroadcast(1.0f));
     }
 };
 
@@ -279,9 +282,42 @@ struct PrototypedDesigner {
             }
         }
 
+        std::array<float, 4> output_gain{};
+        for (int lane = 0; lane < 4; ++lane) {
+            // 按 SVF 实际处理顺序展开：[f1_0, f2_0, f1_1, f2_1, ...]
+            std::array<ZPK, 6> interleaved;
+            for (size_t j = 0; j < num_prototype; ++j) {
+                interleaved[2 * j] = states[2 * j][static_cast<size_t>(lane)];
+                interleaved[2 * j + 1] = states[2 * j + 1][static_cast<size_t>(lane)];
+            }
+
+            // SVF 的模拟频率是 tan(w/2) 归一化域，bilinear 常数 k=1 对应 fs=0.5
+            std::array<ZPK, 6> digital = interleaved;
+            auto const digital_sections = std::span<ZPK>{digital.data(), num_prototype * 2};
+            qwqdsp_filter::IIRDesign::Bilinear(digital_sections, 0.5);
+
+            std::array<double, 6> original_k;
+            for (size_t i = 0; i < num_prototype * 2; ++i) {
+                original_k[i] = digital_sections[i].k;
+            }
+            double const total = qwqdsp_filter::IIRDesign::NormalizeSectionGains(digital_sections);
+            for (size_t i = 0; i < num_prototype * 2; ++i) {
+                if (std::abs(original_k[i]) > 0.0) {
+                    interleaved[i].k *= digital_sections[i].k / original_k[i];
+                }
+            }
+
+            for (size_t j = 0; j < num_prototype; ++j) {
+                states[2 * j][static_cast<size_t>(lane)] = interleaved[2 * j];
+                states[2 * j + 1][static_cast<size_t>(lane)] = interleaved[2 * j + 1];
+            }
+            output_gain[static_cast<size_t>(lane)] = static_cast<float>(total);
+        }
+
         for (size_t j = 0; j < num_prototype; ++j) {
             svf.svf_[j].SetAnalogPoleZero(states[2 * j], states[2 * j + 1]);
         }
+        svf.SetOutputGain({output_gain[0], output_gain[1], output_gain[2], output_gain[3]});
     }
 };
 
