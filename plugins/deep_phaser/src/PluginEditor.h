@@ -2,7 +2,6 @@
 #include <complex>
 #include <vector>
 
-#include "pluginshared/bpm_sync_ui.hpp"
 #include "pluginshared/component.hpp"
 #include "pluginshared/preset_panel.hpp"
 
@@ -85,9 +84,10 @@ private:
     juce::Label barber_title_{"barberpole", "barberpole"};
     ui::Switch barber_enable_{"enable"};
     ui::Dial barber_phase_{"phase"};
-    ui::BpmSyncDial barber_speed_{"speed"};
+    ui::Dial barber_speed_{"speed"};
+    ui::FlatCombobox barber_mode_;
     ui::Dial barber_stereo_{"stereo"};
-    ui::FlatButton barber_reset_phase_;
+    std::unique_ptr<juce::ParameterAttachment> barber_mode_attach_;
 
     // pzmap
     PzmapView pzmap_;

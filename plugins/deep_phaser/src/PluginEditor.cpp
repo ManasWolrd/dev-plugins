@@ -193,16 +193,19 @@ DeepPhaserAudioProcessorEditor::DeepPhaserAudioProcessorEditor(DeepPhaserAudioPr
     addAndMakeVisible(barber_enable_);
     barber_phase_.BindParam(p.params_.barber_phase.ptr_);
     addAndMakeVisible(barber_phase_);
-    barber_speed_.BindParam(p.params_.barber_lfo);
+    barber_speed_.BindParam(p.params_.barber_lfo.param_freq);
     addAndMakeVisible(barber_speed_);
+    barber_mode_.BindParam(p.params_.barber_lfo.param_type);
+    addAndMakeVisible(barber_mode_);
+    barber_mode_attach_ = std::make_unique<juce::ParameterAttachment>(
+        *p.params_.barber_lfo.param_type, [this](float) {
+            auto& lfo = p_.params_.barber_lfo;
+            barber_speed_.slider.updateText();
+            barber_speed_.slider.setDoubleClickReturnValue(true, lfo.IsTempoSync() ? lfo.GetDefaultTempoVal01()
+                                                                                  : lfo.GetDefaultHzVal01());
+        });
     barber_stereo_.BindParam(p.params_.barber_stereo.ptr_);
     addAndMakeVisible(barber_stereo_);
-    barber_reset_phase_.setButtonText("reset phase");
-    barber_reset_phase_.onClick = [this] {
-        juce::ScopedLock _{p_.getCallbackLock()};
-        p_.params_.barber_lfo.TryResetPhase(0.0f);
-    };
-    addAndMakeVisible(barber_reset_phase_);
 
     pzmap_.SetNumSections(static_cast<int>(global::kMaxSections));
     addAndMakeVisible(pzmap_);
@@ -264,11 +267,11 @@ void DeepPhaserAudioProcessorEditor::resized() {
         {
             auto blk = barber_bound_;
             auto blk_title = blk.removeFromTop(25);
-            barber_reset_phase_.setBounds(blk_title.removeFromRight(90).reduced(2));
             barber_enable_.setBounds(blk_title.removeFromRight(70).reduced(2));
             barber_title_.setBounds(blk_title);
             barber_phase_.setBounds(blk.removeFromLeft(70));
             barber_speed_.setBounds(blk.removeFromLeft(70));
+            barber_mode_.setBounds(blk.removeFromLeft(66).withSizeKeepingCentre(66, 20));
             barber_stereo_.setBounds(blk.removeFromLeft(70));
         }
     }

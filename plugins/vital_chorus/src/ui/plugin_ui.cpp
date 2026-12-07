@@ -2,6 +2,32 @@
 
 #include "../PluginProcessor.h"
 
+namespace {
+constexpr int kDialWidth = 70;
+constexpr int kDialHeight = 90;
+constexpr int kDialMargin = 2;
+constexpr int kModeBoxRatio = 3;
+constexpr int kModeBoxHeight = kDialHeight / kModeBoxRatio;
+constexpr int kModeBoxWidth = kDialWidth - 2 * kDialMargin;
+constexpr int kPresetHeight = 30;
+constexpr int kViewWidth = 2 * kDialHeight;
+constexpr int kViewHeight = kDialHeight;
+constexpr int kViewMargin = 2;
+
+constexpr int kCol0 = 0;
+constexpr int kCol1 = kDialWidth;
+constexpr int kCol2 = 2 * kDialWidth;
+constexpr int kRow0 = kPresetHeight;
+constexpr int kRow1 = kRow0 + kDialHeight;
+constexpr int kViewX = 3 * kDialWidth;
+constexpr int kRightX = kViewX + kViewWidth;
+constexpr int kRightCol1 = kRightX + kDialWidth;
+
+// The window follows the components, never the reverse
+constexpr int kWidth = kRightCol1 + kDialWidth;
+constexpr int kHeight = kPresetHeight + 2 * kDialHeight;
+} // namespace
+
 //==============================================================================
 // PluginUi
 //==============================================================================
@@ -15,8 +41,17 @@ PluginUi::PluginUi(VitalChorusAudioProcessor& p)
 
     auto& apvts = *p.value_tree_;
 
-    lfo_dial_.BindParam(p_.params_.freq);
+    lfo_dial_.BindParam(p_.params_.freq.param_freq);
     addAndMakeVisible(lfo_dial_);
+    lfo_mode_.BindParam(p_.params_.freq.param_type);
+    addAndMakeVisible(lfo_mode_);
+    lfo_mode_attach_ = std::make_unique<juce::ParameterAttachment>(
+        *p_.params_.freq.param_type, [this](float) {
+            auto& lfo = p_.params_.freq;
+            lfo_dial_.slider.updateText();
+            lfo_dial_.slider.setDoubleClickReturnValue(true, lfo.IsTempoSync() ? lfo.GetDefaultTempoVal01()
+                                                                              : lfo.GetDefaultHzVal01());
+        });
 
     depth_.BindParam(apvts, "depth");
     addAndMakeVisible(depth_);
@@ -51,33 +86,27 @@ PluginUi::~PluginUi() = default;
 
 //==============================================================================
 void PluginUi::resized() {
-    auto b = getLocalBounds();
-    preset_.setBounds(b.removeFromTop(std::max(30, b.proportionOfHeight(0.1f))));
+    preset_.setBounds(0, 0, kWidth, kPresetHeight);
 
-    auto w = b.getWidth() / 3;
-    {
-        auto left = b.removeFromLeft(w);
-        auto top = left.removeFromTop(left.getHeight() / 2);
-        num_voices_.setBounds(top.removeFromLeft(top.getWidth() / 2));
-        lfo_dial_.setBounds(top);
-        auto bottom = left;
-        auto w2 = bottom.getWidth() / 3;
-        depth_.setBounds(bottom.removeFromLeft(w2).reduced(1, 0));
-        delay1_.setBounds(bottom.removeFromLeft(w2).reduced(1, 0));
-        delay2_.setBounds(bottom.reduced(1, 0));
-    }
-    {
-        auto center = b.removeFromLeft(w);
-        chorus_view_.setBounds(center.removeFromTop(center.getHeight() / 2).reduced(2, 2));
-        filter_view_.setBounds(center.reduced(2, 2));
-    }
-    {
-        auto right = b;
-        auto top = right.removeFromTop(right.getHeight() / 2);
-        feedback_.setBounds(top.removeFromLeft(top.getWidth() / 2));
-        mix_.setBounds(top);
-        auto bottom = right;
-        cutoff_.setBounds(bottom.removeFromLeft(bottom.getWidth() / 2));
-        spread_.setBounds(bottom);
-    }
+    auto const dial = [](int x, int y) {
+        return juce::Rectangle<int>{x, y, kDialWidth, kDialHeight}.reduced(kDialMargin);
+    };
+
+    num_voices_.setBounds(dial(kCol0, kRow0));
+    lfo_dial_.setBounds(dial(kCol1, kRow0));
+    lfo_mode_.setBounds(kCol2 + kDialMargin, kRow0 + (kDialHeight - kModeBoxHeight) / 2, kModeBoxWidth,
+                        kModeBoxHeight);
+
+    depth_.setBounds(dial(kCol0, kRow1));
+    delay1_.setBounds(dial(kCol1, kRow1));
+    delay2_.setBounds(dial(kCol2, kRow1));
+
+    chorus_view_.setBounds(juce::Rectangle<int>{kViewX, kRow0, kViewWidth, kViewHeight}.reduced(kViewMargin));
+    filter_view_.setBounds(
+        juce::Rectangle<int>{kViewX, kRow0 + kViewHeight, kViewWidth, kViewHeight}.reduced(kViewMargin));
+
+    feedback_.setBounds(dial(kRightX, kRow0));
+    mix_.setBounds(dial(kRightCol1, kRow0));
+    cutoff_.setBounds(dial(kRightX, kRow1));
+    spread_.setBounds(dial(kRightCol1, kRow1));
 }

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <pluginshared/bpm_sync_ui.hpp>
 #include <pluginshared/component.hpp>
 #include <pluginshared/preset_panel.hpp>
 
@@ -11,9 +10,6 @@ class VitalChorusAudioProcessor;
 
 class PluginUi : public juce::Component {
 public:
-    static constexpr int kWidth = 530;
-    static constexpr int kHeight = 200;
-
     explicit PluginUi(VitalChorusAudioProcessor& p);
     ~PluginUi() override;
 
@@ -23,7 +19,9 @@ private:
     pluginshared::PresetPanel preset_;
     VitalChorusAudioProcessor& p_;
 
-    ui::BpmSyncDial lfo_dial_{"rate"};
+    ui::Dial lfo_dial_{"rate"};
+    ui::FlatCombobox lfo_mode_;
+    std::unique_ptr<juce::ParameterAttachment> lfo_mode_attach_;
     ui::Dial depth_{"depth"};
     ui::Dial delay1_{"delay1"};
     ui::Dial delay2_{"delay2"};

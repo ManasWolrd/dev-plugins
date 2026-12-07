@@ -1,6 +1,5 @@
 #pragma once
 #include "global.hpp"
-#include "pluginshared/bpm_sync_ui.hpp"
 #include "pluginshared/component.hpp"
 #include "pluginshared/preset_panel.hpp"
 #include "spectral_view.hpp"
@@ -40,7 +39,8 @@ private:
     juce::Label lfo_title_{"lfo", "lfo"};
     ui::Dial delay_{"delay"};
     ui::Dial depth_{"depth"};
-    ui::BpmSyncDial speed_{"speed"};
+    ui::Dial speed_{"speed"};
+    ui::FlatCombobox speed_mode_;
     ui::Dial phase_{"phase"};
     ui::Dial drywet_{"drywet"};
 
@@ -59,11 +59,14 @@ private:
     ui::FlatButton panic_;
 
     const juce::Rectangle<int> barber_bound_{370, 180, 150, 85};
-    juce::Label barber_title_{"barberpole", "barberpole"};
-    ui::Switch barber_enable_{"enable"};
+    juce::Label barber_title_{"barberpole", "barber"};
+    ui::Switch barber_enable_{"on", "off"};
     ui::Dial barber_phase_{"phase"};
-    ui::BpmSyncDial barber_speed_{"speed"};
+    ui::Dial barber_speed_{"speed"};
+    ui::FlatCombobox barber_mode_;
     ui::Dial barber_stereo_{"stereo"};
+    std::unique_ptr<juce::ParameterAttachment> speed_mode_attach_;
+    std::unique_ptr<juce::ParameterAttachment> barber_mode_attach_;
 
     const juce::Rectangle<int> ops_bound_{370, 115, 150, 65};
     juce::Label title_{"", "Time view"};

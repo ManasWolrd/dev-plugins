@@ -8,12 +8,22 @@ namespace {
 
 class OnePoleBilinearResponce {
 public:
+    /// Same coefficients as ParalleOnePoleTPT::ComputeMatchedLowpass in the dsp
     void Lowpass(float w) noexcept {
-        w = std::clamp(w, 0.0f, std::numbers::pi_v<float> - 1e-5f);
-        auto k = std::tan(w / 2);
-        b0_ = k / (1 + k);
-        b1_ = b0_;
-        a1_ = (k - 1) / (k + 1);
+        constexpr double kSigma = 2.0;
+        w = std::clamp(w, 1e-6f, std::numbers::pi_v<float> - 1e-5f);
+        double const ctg = std::numbers::pi_v<double> / std::tan(static_cast<double>(w) * 0.5);
+        double const omega = std::sqrt(kSigma * kSigma + ctg * ctg);
+        double const f = 1.0 / omega;
+        double const f_sigma = f * kSigma;
+        double const gn = 1.0 / std::sqrt(1.0 + f_sigma * f_sigma);
+        double const gz = std::numbers::pi_v<double> * f * gn;
+        double const g = gz / (1.0 + gz);
+        double const mix = gz * (kSigma / std::numbers::pi_v<double>);
+        // LP + mix*(x - LP) in the z domain -> numerator [g + mix(1-g), g - mix(1-g)]
+        b0_ = static_cast<float>(g + mix * (1.0 - g));
+        b1_ = static_cast<float>(g - mix * (1.0 - g));
+        a1_ = static_cast<float>(2.0 * g - 1.0);
     }
 
     void Highpass(float w) noexcept {

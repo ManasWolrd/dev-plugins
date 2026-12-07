@@ -124,7 +124,9 @@ void DeepPhaserAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, ju
     engine_.Update(params_);
 
     // bpm 同步 LFO（仅 barberpole 保留）
-    auto barber_info = params_.barber_lfo.SyncBpm2(getPlayHead());
+    pluginshared::BpmSyncLFO::TransportState const transport =
+        pluginshared::BpmSyncLFO::GetTransportState(getPlayHead());
+    auto barber_info = params_.barber_lfo.SyncBpm2(transport);
     if (barber_info.sync_lfo) {
         barber_osc_phase_sync_ = barber_info.lfo_phase * std::numbers::pi_v<float> * 2;
     }

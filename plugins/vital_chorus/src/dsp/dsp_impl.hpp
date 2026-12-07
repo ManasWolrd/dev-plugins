@@ -18,10 +18,42 @@ namespace {
 template <simd::Inst inst, class SimdType>
 class ParalleOnePoleTPT {
 public:
+    struct Coeff {
+        float g{};    ///< ZDF gain, i.e. the tan-convention gz / (1 + gz)
+        float mix{};
+    };
+
+    /// Same value as qwqdsp_filter::Ivantsov::kDefaultSigma
+    static constexpr float kSigma = 2.0f;
+
     void Reset() noexcept {
         lag_ = SimdType{};
     }
 
+    /// Nyquist matched SVF1 (m0=0, m1=1), taken directly from
+    /// libs/qwqdsp/notebooks/ivantsovy_1st_svf.ipynb instead of inverting a biquad:
+    /// -3 dB stays exactly at fc while the top octave tracks the analog prototype
+    static Coeff ComputeMatchedLowpass(float w) noexcept {
+        constexpr float kMaxOmega = std::numbers::pi_v<float> - 1e-5f;
+        [[unlikely]]
+        if (w < 0.0f) {
+            return Coeff{};
+        }
+        else if (w > kMaxOmega) {
+            return Coeff{1.0f, 0.0f};
+        }
+        else [[likely]] {
+            float const ctg = std::numbers::pi_v<float> / std::tan(w * 0.5f);
+            float const omega = std::sqrt(kSigma * kSigma + ctg * ctg);
+            float const f = 1.0f / omega;
+            float const f_sigma = f * kSigma;
+            float const gn = 1.0f / std::sqrt(1.0f + f_sigma * f_sigma);
+            float const gz = std::numbers::pi_v<float> * f * gn;
+            return Coeff{gz / (1.0f + gz), gz * (kSigma / std::numbers::pi_v<float>)};
+        }
+    }
+
+    /// Bilinear prewarped pole, still used by the one-pole high-pass
     static float ComputeCoeff(float w) noexcept {
         constexpr float kMaxOmega = std::numbers::pi_v<float> - 1e-5f;
         [[unlikely]]
@@ -37,12 +69,12 @@ public:
         }
     }
 
-    SimdType TickLowpass(SimdType x, float coeff) noexcept {
-        SimdType delta = (coeff) * (x - lag_);
+    SimdType TickLowpass(SimdType x, float g, float mix) noexcept {
+        SimdType delta = (g) * (x - lag_);
         lag_ += delta;
         SimdType y = lag_;
         lag_ += delta;
-        return y;
+        return y + mix * (x - y);
     }
 
     SimdType TickHighpass(SimdType x, float coeff) noexcept {
@@ -84,36 +116,38 @@ public:
         }
     }
 
-    void Update(const DspParam& p) override {
-        depth_ = p.depth;
-        delay1_ = p.delay1;
-        delay2_ = p.delay2;
-        feedback_ = p.feedback;
-        mix_ = p.mix;
+    void Update(Params& params, pluginshared::BpmSyncLFO::TransportState const& transport) override {
+        if (params.IsParamChanged()) {
+            DspParam const p = params.ToDspParam(fs_, transport);
 
-        phase_inc_ = p.freq / fs_;
+            depth_ = p.depth;
+            delay1_ = p.delay1;
+            delay2_ = p.delay2;
+            feedback_ = p.feedback;
+            mix_ = p.mix;
 
-        lowpass_coeff_ = ParalleOnePoleTPT<inst, SimdType>::ComputeCoeff(p.low_w);
-        highpass_coeff_ = ParalleOnePoleTPT<inst, SimdType>::ComputeCoeff(p.high_w);
+            auto const lowpass_coeff = ParalleOnePoleTPT<inst, SimdType>::ComputeMatchedLowpass(p.low_w);
+            lowpass_coeff_ = lowpass_coeff.g;
+            lowpass_mix_ = lowpass_coeff.mix;
+            highpass_coeff_ = ParalleOnePoleTPT<inst, SimdType>::ComputeCoeff(p.high_w);
 
-        if (num_voices_ != p.num_voice) {
-            // 只重置新启用的延迟线：旧计数 → 新计数之间
-            // simd256：4 与 8 都是 1 条（4→8 不重置，延迟线持续工作）；只有 4/8→12/16 才需重置第二条
-            const int old_count = DelayLineCount(num_voices_);
-            const int new_count = DelayLineCount(p.num_voice);
-            for (int i = old_count; i < new_count; ++i) {
-                lowpass_[i].Reset();
-                highpass_[i].Reset();
-                delays_[i].Reset();
+            if (num_voices_ != p.num_voice) {
+                // 只重置新启用的延迟线：旧计数 → 新计数之间
+                // simd256：4 与 8 都是 1 条（4→8 不重置，延迟线持续工作）；只有 4/8→12/16 才需重置第二条
+                const int old_count = DelayLineCount(num_voices_);
+                const int new_count = DelayLineCount(p.num_voice);
+                for (int i = old_count; i < new_count; ++i) {
+                    lowpass_[i].Reset();
+                    highpass_[i].Reset();
+                    delays_[i].Reset();
+                }
+                num_voices_ = p.num_voice;
             }
-            num_voices_ = p.num_voice;
         }
-    }
 
-    /** 每块调用：从 Params 中的 BpmSyncLFO 同步频率（Hz）与相位（含相位重置） */
-    void SyncPhase(Params& p, juce::AudioPlayHead* ph) override {
-        phase_inc_ = p.freq.GetFreqHz(ph) / fs_;
-        if (auto sync_phase = p.freq.GetSyncPhase(ph)) {
+        // Transport driven, so it must not be gated on parameter changes
+        phase_inc_ = params.freq.GetFreqHz(transport) / fs_;
+        if (auto sync_phase = params.freq.GetSyncPhase(transport)) {
             phase_ = *sync_phase;
         }
     }
@@ -258,6 +292,8 @@ private:
         SimdType vdelta_feedback = simd::Broadcast<SimdType>(delta_feedback);
         float vcurr_lowpass = last_lowpass_coeff_;
         float const delta_lowpass = (lowpass_coeff_ - last_lowpass_coeff_) * inv_processing_samples;
+        float vcurr_lowmix = last_lowpass_mix_;
+        float const delta_lowmix = (lowpass_mix_ - last_lowpass_mix_) * inv_processing_samples;
         float vcurr_highpass = last_highpass_coeff_;
         float const delta_highpass = (highpass_coeff_ - last_highpass_coeff_) * inv_processing_samples;
 
@@ -272,6 +308,7 @@ private:
         for (int j = 0; j < num_samples; ++j) {
             vcurr_feedback += vdelta_feedback;
             vcurr_lowpass += delta_lowpass;
+            vcurr_lowmix += delta_lowmix;
             vcurr_highpass += delta_highpass;
             curr_dry += delta_dry;
             curr_wet += delta_wet;
@@ -282,7 +319,7 @@ private:
                 curr_delay_samples[i] += delta_delay_samples[i];
                 SimdType read = delays_[i].GetAfterPush(curr_delay_samples[i]);
                 SimdType write = in + read * vcurr_feedback;
-                write = lowpass_[i].TickLowpass(write, vcurr_lowpass);
+                write = lowpass_[i].TickLowpass(write, vcurr_lowpass, vcurr_lowmix);
                 write = highpass_[i].TickHighpass(write, vcurr_highpass);
                 delays_[i].Push(write);
                 acc += read;
@@ -298,6 +335,7 @@ private:
         last_dry_ = dry;
         last_wet_ = wet;
         last_lowpass_coeff_ = lowpass_coeff_;
+        last_lowpass_mix_ = lowpass_mix_;
         last_highpass_coeff_ = highpass_coeff_;
     }
 
@@ -399,6 +437,8 @@ private:
         SimdType vdelta_feedback = simd::Broadcast<SimdType>(delta_feedback);
         float vcurr_lowpass = last_lowpass_coeff_;
         float const delta_lowpass = (lowpass_coeff_ - last_lowpass_coeff_) * inv_processing_samples;
+        float vcurr_lowmix = last_lowpass_mix_;
+        float const delta_lowmix = (lowpass_mix_ - last_lowpass_mix_) * inv_processing_samples;
         float vcurr_highpass = last_highpass_coeff_;
         float const delta_highpass = (highpass_coeff_ - last_highpass_coeff_) * inv_processing_samples;
 
@@ -416,6 +456,7 @@ private:
         for (int j = 0; j < num_samples; ++j) {
             vcurr_feedback += vdelta_feedback;
             vcurr_lowpass += delta_lowpass;
+            vcurr_lowmix += delta_lowmix;
             vcurr_highpass += delta_highpass;
             curr_dry += delta_dry;
             curr_wet += delta_wet;
@@ -426,7 +467,7 @@ private:
                 curr_delay_samples[p] += delta_delay_samples[p];
                 SimdType read = delays_[p].GetAfterPush(curr_delay_samples[p]);
                 SimdType write = in + read * vcurr_feedback;
-                write = lowpass_[p].TickLowpass(write, vcurr_lowpass);
+                write = lowpass_[p].TickLowpass(write, vcurr_lowpass, vcurr_lowmix);
                 write = highpass_[p].TickHighpass(write, vcurr_highpass);
                 delays_[p].Push(write);
                 acc += read * out_masks[p];
@@ -444,6 +485,7 @@ private:
         last_dry_ = dry;
         last_wet_ = wet;
         last_lowpass_coeff_ = lowpass_coeff_;
+        last_lowpass_mix_ = lowpass_mix_;
         last_highpass_coeff_ = highpass_coeff_;
     }
 
@@ -467,6 +509,8 @@ private:
     // these are total pass
     float lowpass_coeff_{1.0f};
     float last_lowpass_coeff_{1.0f};
+    float lowpass_mix_{0.0f};
+    float last_lowpass_mix_{0.0f};
     float highpass_coeff_{0.0f};
     float last_highpass_coeff_{0.0f};
 

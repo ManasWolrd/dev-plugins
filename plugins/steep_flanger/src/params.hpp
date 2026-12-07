@@ -83,9 +83,8 @@ public:
     };
 
     // -------------------- bpm sync lfo --------------------
-    pluginshared::BpmSyncLFO delay_lfo{"speed", 0.0f, 10.0f, 0.01f, 0.4f, true, "0", "1/64T", 0.2f, "4", false};
-    pluginshared::BpmSyncLFO barber_lfo{"barber_speed", -10.0f,  10.0f, 0.01f, 0.4f, true,
-                                        "-1/64T",       "1/64T", 0.2f,  "1",   false};
+    pluginshared::BpmSyncLFO delay_lfo{"speed", 0.0f, 10.0f, 0.01f, 0.4f, true, "0", "1", 0.2f, "8", false};
+    pluginshared::BpmSyncLFO barber_lfo{"barber_speed", -10.0f, 10.0f, 0.01f, 0.4f, true, "-1", "1", 0.2f, "2", false};
 
     // 共享 DSP 控制状态（UI 线程写入，音频线程在 DspImpl::Update 中读取/清除）
     std::atomic<bool> should_update_fir_{};

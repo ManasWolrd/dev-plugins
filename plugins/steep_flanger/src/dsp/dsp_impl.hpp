@@ -43,7 +43,7 @@ public:
         iir_.Reset();
     }
 
-    void Update(Params& p, juce::AudioPlayHead* playhead) override {
+    void Update(Params& p, pluginshared::BpmSyncLFO::TransportState const& transport) override {
         if (p.has_fir_source_from_state_.exchange(false, std::memory_order_acq_rel)) {
             p.fir_source.store(p.fir_source_from_state_, std::memory_order_release);
         }
@@ -69,11 +69,11 @@ public:
         s.ripple = p.iir_ripple.Get();
 
         // bpm 同步 LFO：同步相位，并更新快照中的每 block 频率
-        auto lfo_info = p.delay_lfo.SyncBpm2(playhead);
+        auto lfo_info = p.delay_lfo.SyncBpm2(transport);
         if (lfo_info.sync_lfo) {
             shared_.phase_ = lfo_info.lfo_phase;
         }
-        auto barber_lfo_info = p.barber_lfo.SyncBpm2(playhead);
+        auto barber_lfo_info = p.barber_lfo.SyncBpm2(transport);
         if (barber_lfo_info.sync_lfo) {
             shared_.barber_phase_ = barber_lfo_info.lfo_phase * std::numbers::pi_v<float> * 2;
         }

@@ -43,7 +43,7 @@ public:
         "num_voices", {4.0f, static_cast<float>(global::kMaxNumChorus), 4.0f},
          16.0f
     };
-    pluginshared::BpmSyncLFO freq{"freq", 0.0f, 8.0f, 0.01f, 1.0f, false, "0", "1/8", 0.0f, "4", false};
+    pluginshared::BpmSyncLFO freq{"freq", 0.0f, 8.0f, 0.01f, 1.0f, false, "0", "1/16", 0.0f, "4", false};
 
     void BuildLayout(juce::AudioProcessorValueTreeState::ParameterLayout& layout) {
         layout += depth;
@@ -57,7 +57,8 @@ public:
         freq += layout;
     }
 
-    [[nodiscard]] vital_chorus::DspParam ToDspParam(float fs, juce::AudioPlayHead* ph) {
+    [[nodiscard]] vital_chorus::DspParam ToDspParam(float fs,
+                                                    pluginshared::BpmSyncLFO::TransportState const& transport) {
         vital_chorus::DspParam p;
         p.depth = depth.Get();
         p.delay1 = delay1.Get();
@@ -65,7 +66,7 @@ public:
         p.feedback = feedback.Get();
         p.mix = mix.Get();
         p.num_voice = static_cast<int>(num_voices.Get());
-        p.freq = freq.GetFreqHz(ph);
+        p.freq = freq.GetFreqHz(transport);
 
         float const filter_radius = spread.Get() * 8.0f * 12.0f;
         float const low_freq = qwqdsp::convert::Pitch2Freq(cutoff.Get() + filter_radius);

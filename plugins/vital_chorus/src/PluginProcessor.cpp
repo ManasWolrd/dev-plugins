@@ -134,11 +134,10 @@ void VitalChorusAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 {
     juce::ScopedNoDenormals noDenormals;
 
-    if (params_.IsParamChanged()) {
-        dsp_->Update(params_.ToDspParam(static_cast<float>(getSampleRate()), getPlayHead()));
-    }
+    pluginshared::BpmSyncLFO::TransportState const transport =
+        pluginshared::BpmSyncLFO::GetTransportState(getPlayHead());
 
-    dsp_->SyncPhase(params_, getPlayHead());
+    dsp_->Update(params_, transport);
 
     int const num_samples = buffer.getNumSamples();
     float* left_ptr = buffer.getWritePointer(0);

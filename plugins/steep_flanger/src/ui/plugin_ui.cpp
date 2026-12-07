@@ -15,8 +15,17 @@ PluginUi::PluginUi(SteepFlangerAudioProcessor& p)
     addAndMakeVisible(delay_);
     depth_.BindParam(p.params_.depth.ptr_);
     addAndMakeVisible(depth_);
-    speed_.BindParam(p.params_.delay_lfo);
+    speed_.BindParam(p.params_.delay_lfo.param_freq);
     addAndMakeVisible(speed_);
+    speed_mode_.BindParam(p.params_.delay_lfo.param_type);
+    addAndMakeVisible(speed_mode_);
+    speed_mode_attach_ = std::make_unique<juce::ParameterAttachment>(
+        *p.params_.delay_lfo.param_type, [this](float) {
+            auto& lfo = p_.params_.delay_lfo;
+            speed_.slider.updateText();
+            speed_.slider.setDoubleClickReturnValue(true, lfo.IsTempoSync() ? lfo.GetDefaultTempoVal01()
+                                                                           : lfo.GetDefaultHzVal01());
+        });
     phase_.BindParam(p.params_.lfo_phase.ptr_);
     addAndMakeVisible(phase_);
     drywet_.BindParam(p.params_.drywet.ptr_);
@@ -50,8 +59,17 @@ PluginUi::PluginUi(SteepFlangerAudioProcessor& p)
     addAndMakeVisible(barber_title_);
     barber_phase_.BindParam(p.params_.barber_phase.ptr_);
     addAndMakeVisible(barber_phase_);
-    barber_speed_.BindParam(p.params_.barber_lfo);
+    barber_speed_.BindParam(p.params_.barber_lfo.param_freq);
     addAndMakeVisible(barber_speed_);
+    barber_mode_.BindParam(p.params_.barber_lfo.param_type);
+    addAndMakeVisible(barber_mode_);
+    barber_mode_attach_ = std::make_unique<juce::ParameterAttachment>(
+        *p.params_.barber_lfo.param_type, [this](float) {
+            auto& lfo = p_.params_.barber_lfo;
+            barber_speed_.slider.updateText();
+            barber_speed_.slider.setDoubleClickReturnValue(true, lfo.IsTempoSync() ? lfo.GetDefaultTempoVal01()
+                                                                                  : lfo.GetDefaultHzVal01());
+        });
     barber_enable_.BindParam(p.params_.barber_enable.ptr_);
     addAndMakeVisible(barber_enable_);
     barber_stereo_.BindParam(p.params_.barber_stereo.ptr_);
@@ -104,6 +122,7 @@ void PluginUi::resized() {
     {
         auto b = lfo_bound_;
         auto line = b.removeFromTop(20);
+        speed_mode_.setBounds(line.removeFromRight(66).reduced(1, 0));
         lfo_title_.setBounds(line);
 
         line = b.removeFromTop(65);
@@ -140,7 +159,8 @@ void PluginUi::resized() {
     {
         auto b = barber_bound_;
         auto line = b.removeFromTop(20);
-        barber_enable_.setBounds(line.removeFromRight(50).reduced(1, 0));
+        barber_enable_.setBounds(line.removeFromRight(34).reduced(1, 0));
+        barber_mode_.setBounds(line.removeFromRight(64).reduced(1, 0));
         barber_title_.setBounds(line);
 
         line = b.removeFromTop(65);

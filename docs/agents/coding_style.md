@@ -1,23 +1,33 @@
-# 命名
+# Naming
 
-| 类别 | 风格 | 示例 |
+| Category | Style | Examples |
 |------|------|------|
-| 命名空间 | `lower_snake_case` | `qwqdsp_cephes`, `qwqdsp_oscillator` |
-| 结构体/类 | `PascalCase` | `struct Bessel`, `class EllipticSineOsc` |
-| 函数/方法 | `PascalCase` | `GetWorkDir()`, `OutputFile()`, `i0()` |
-| 普通变量 | `snake_case` | `bf_i0`, `total_errs` |
-| 成员变量 | `snake_case_` | `sample_rate_`, `phase_` |
-| 编译期常量 | `k` 前缀 + PascalCase | `kNum`, `kA`, `kPIO2`, `kTableSize` |
-| 宏定义 | `UPPER_SNAKE_CASE` | `QWQDSP_WORK_DIR`, `QWQDSP_HAVE_IPP` |
+| Namespaces | `lower_snake_case` | `qwqdsp_cephes`, `qwqdsp_oscillator` |
+| Structs and classes | `PascalCase` | `struct Bessel`, `class EllipticSineOsc` |
+| Functions and methods | `PascalCase` | `GetWorkDir()`, `OutputFile()`, `i0()` |
+| Ordinary variables | `snake_case` | `bf_i0`, `total_errs` |
+| Member variables | `snake_case_` | `sample_rate_`, `phase_` |
+| Compile-time constants | `k` prefix followed by `PascalCase` | `kNum`, `kA`, `kPIO2`, `kTableSize` |
+| Macros | `UPPER_SNAKE_CASE` | `QWQDSP_WORK_DIR`, `QWQDSP_HAVE_IPP` |
 
-# C++ 标准
+# C++ Standard
 
 - C++20
-- 系数数组使用 `static constexpr`
-- 头文件使用 `#pragma once`
+- Use `static constexpr` for coefficient arrays.
+- Use `#pragma once` in header files.
 
-# comments
-new comments are writen in english, keep old chinese comments
+# Comments
+
+When edit or create file, write new comments in English.
+
+Default to no comments. Comment only information that cannot be readily inferred from the code: rationale, invariants, constraints, non-obvious algorithms, and subtle correctness requirements.
+
+Explain why, not what. Prefer self-explanatory code. Never narrate control flow, restate identifiers, add decorative section headers, or document the history of the current task. Do not invent rationale.
+
+Existing comment density is not a style precedent.
+
+A comment is justified only if removing it would cause a competent maintainer to lose important information.
 
 # clang-format
-agent不主动运行clang-format，不必完全遵守与关心，clang-format由人类定期执行
+
+Agents should run `clang-format` only when asked. Strict adherence to its formatting is optional for agents. Human maintainers run it periodically.

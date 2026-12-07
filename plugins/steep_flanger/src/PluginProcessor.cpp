@@ -154,7 +154,9 @@ void SteepFlangerAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 {
     juce::ScopedNoDenormals noDenormals;
 
-    dsp_->Update(params_, getPlayHead());
+    pluginshared::BpmSyncLFO::TransportState const transport =
+        pluginshared::BpmSyncLFO::GetTransportState(getPlayHead());
+    dsp_->Update(params_, transport);
 
     int num_samples = buffer.getNumSamples();
     auto* left_ptr = buffer.getWritePointer(0);

@@ -40,8 +40,7 @@ public:
     pluginshared::BoolParam barber_enable{"barber_enable", true};
 
     // -------------------- bpm sync lfo --------------------
-    pluginshared::BpmSyncLFO barber_lfo{"barber_speed", -10.0f,  10.0f, 0.01f, 0.4f, true,
-                                        "-1/64T",       "1/64T", 0.2f,  "1",   false};
+    pluginshared::BpmSyncLFO barber_lfo{"barber_speed", -10.0f, 10.0f, 0.01f, 0.4f, true, "-1", "1", 0.2f, "2", false};
 
     // -------------------- IIR 系数重建控制（atomic bool 驱动） --------------------
     std::atomic<bool> should_update_iir_{};

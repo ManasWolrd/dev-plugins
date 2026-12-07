@@ -3,7 +3,7 @@
 #include <array>
 #include <memory>
 #include <string_view>
-#include "juce_audio_basics/juce_audio_basics.h"
+#include <pluginshared/bpm_sync_lfo.hpp>
 #include "global.hpp"
 
 namespace vital_chorus {
@@ -28,8 +28,7 @@ public:
 
     virtual void Init(float fs) = 0;
     virtual void Reset() = 0;
-    virtual void Update(const DspParam& p) = 0;
-    virtual void SyncPhase(Params& p, juce::AudioPlayHead* ph) = 0;
+    virtual void Update(Params& params, pluginshared::BpmSyncLFO::TransportState const& transport) = 0;
     virtual void Process(float* __restrict left, float* __restrict right, int num_samples) = 0;
     virtual std::string_view InstName() = 0;
     // 各声道的延迟时间（ms），channel i → [i]（i 偶 = 左声道，i 奇 = 右声道），供 UI 可视化
