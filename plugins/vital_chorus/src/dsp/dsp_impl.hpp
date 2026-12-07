@@ -34,23 +34,29 @@ public:
     /// libs/qwqdsp/notebooks/ivantsovy_1st_svf.ipynb instead of inverting a biquad:
     /// -3 dB stays exactly at fc while the top octave tracks the analog prototype
     static Coeff ComputeMatchedLowpass(float w) noexcept {
-        constexpr float kMaxOmega = std::numbers::pi_v<float> - 1e-5f;
+        constexpr float kPi = std::numbers::pi_v<float>;
         [[unlikely]]
         if (w < 0.0f) {
             return Coeff{};
         }
-        else if (w > kMaxOmega) {
-            return Coeff{1.0f, 0.0f};
+
+        // Above Nyquist the prewarp continues as omega = 2*pi/w instead of mirroring about pi,
+        // so the response keeps approaching a pass-through as the cutoff grows
+        // (same branch as qwqdsp_filter::Ivantsov::PrewarpedOmega)
+        float omega{};
+        if (w > kPi) {
+            omega = 2.0f * kPi / w;
         }
-        else [[likely]] {
-            float const ctg = std::numbers::pi_v<float> / std::tan(w * 0.5f);
-            float const omega = std::sqrt(kSigma * kSigma + ctg * ctg);
-            float const f = 1.0f / omega;
-            float const f_sigma = f * kSigma;
-            float const gn = 1.0f / std::sqrt(1.0f + f_sigma * f_sigma);
-            float const gz = std::numbers::pi_v<float> * f * gn;
-            return Coeff{gz / (1.0f + gz), gz * (kSigma / std::numbers::pi_v<float>)};
+        else {
+            float const ctg = kPi / std::tan(w * 0.5f);
+            omega = std::sqrt(kSigma * kSigma + ctg * ctg);
         }
+
+        float const f = 1.0f / omega;
+        float const f_sigma = f * kSigma;
+        float const gn = 1.0f / std::sqrt(1.0f + f_sigma * f_sigma);
+        float const gz = kPi * f * gn;
+        return Coeff{gz / (1.0f + gz), gz * (kSigma / kPi)};
     }
 
     /// Bilinear prewarped pole, still used by the one-pole high-pass

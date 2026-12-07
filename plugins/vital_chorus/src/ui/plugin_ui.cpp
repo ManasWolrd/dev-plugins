@@ -38,6 +38,7 @@ PluginUi::PluginUi(VitalChorusAudioProcessor& p)
     , filter_view_(p)
 {
     addAndMakeVisible(preset_);
+    preset_.SetDspInstName(p.dsp_->InstName().data());
 
     auto& apvts = *p.value_tree_;
 

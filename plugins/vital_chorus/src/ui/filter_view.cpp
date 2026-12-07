@@ -11,9 +11,12 @@ public:
     /// Same coefficients as ParalleOnePoleTPT::ComputeMatchedLowpass in the dsp
     void Lowpass(float w) noexcept {
         constexpr double kSigma = 2.0;
-        w = std::clamp(w, 1e-6f, std::numbers::pi_v<float> - 1e-5f);
-        double const ctg = std::numbers::pi_v<double> / std::tan(static_cast<double>(w) * 0.5);
-        double const omega = std::sqrt(kSigma * kSigma + ctg * ctg);
+        w = std::max(w, 1e-6f);
+        double const omega = w > std::numbers::pi_v<float>
+                                 ? 2.0 * std::numbers::pi_v<double> / static_cast<double>(w)
+                                 : std::sqrt(kSigma * kSigma + std::pow(std::numbers::pi_v<double>
+                                                                            / std::tan(static_cast<double>(w) * 0.5),
+                                                                       2.0));
         double const f = 1.0 / omega;
         double const f_sigma = f * kSigma;
         double const gn = 1.0 / std::sqrt(1.0 + f_sigma * f_sigma);
@@ -68,7 +71,7 @@ void FilterView::paint(juce::Graphics& g) {
         float const pitch = pitch_begin + norm_w * (pitch_end - pitch_begin);
         float const w = qwqdsp::convert::Pitch2Freq(pitch) / fs * std::numbers::pi_v<float> * 2.0f;
         float gg = std::abs(lp(w) * hp(w));
-        gg = qwqdsp::convert::Gain2Db<-24.0f>(gg);
+        gg = qwqdsp::convert::Gain2Db<-60.0f>(gg);
         gg = std::min(gg, 0.0f);
         return juce::jmap(gg, -24.0f, 12.0f, h, 0.0f);
     };
