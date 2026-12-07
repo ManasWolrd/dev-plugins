@@ -90,3 +90,4 @@ sudo xattr -dr com.apple.quarantine /path/to/your/plugins/plugin_name.lv2
 
 STTR 研究者，https://ccrma.stanford.edu/~hskim08/sttr/  
 surge 团队的 sst-basic-blocks，https://github.com/surge-synthesizer
+vital, https://github.com/mtytel/vital  

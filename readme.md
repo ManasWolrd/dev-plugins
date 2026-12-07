@@ -86,4 +86,5 @@ see [developer.md](docs/developer.md)
 
 ## thanks
 sttr researchers, https://ccrma.stanford.edu/~hskim08/sttr/  
-surge team for the sst-basic-blocks, https://github.com/surge-synthesizer   
+surge team for the sst-basic-blocks, https://github.com/surge-synthesizer  
+vital, https://github.com/mtytel/vital  
