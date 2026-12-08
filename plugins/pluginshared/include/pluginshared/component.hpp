@@ -7,6 +7,22 @@
 
 namespace ui {
 
+inline const juce::Identifier kPaletteTextColor{"paletteTextColor"};
+
+inline void SetLableBlack(juce::Label& label) {
+    label.getProperties().set(kPaletteTextColor, true);
+    label.setColour(juce::Label::textColourId, black_bg);
+}
+
+inline void RefreshPaletteText(juce::Component& component) {
+    if (component.getProperties().contains(kPaletteTextColor)) {
+        component.setColour(juce::Label::textColourId, black_bg);
+    }
+    for (auto* child : component.getChildren()) {
+        RefreshPaletteText(*child);
+    }
+}
+
 // ---------------------------------------- dial ----------------------------------------
 class CustomLookAndFeel : public juce::LookAndFeel_V4 {
 public:
@@ -323,7 +339,7 @@ public:
 
         label.setText(title, juce::dontSendNotification);
         label.setJustificationType(juce::Justification::centredBottom);
-        label.setColour(juce::Label::ColourIds::textColourId, black_bg);
+        SetLableBlack(label);
         addAndMakeVisible(label);
 
         slider_menu_.menu_.setLookAndFeel(GetLookAndFeel());
@@ -719,10 +735,5 @@ public:
 private:
     std::unique_ptr<juce::ComboBoxParameterAttachment> attach_;
 };
-
-[[maybe_unused]]
-static void SetLableBlack(juce::Label& lable) {
-    lable.setColour(juce::Label::ColourIds::textColourId, black_bg);
-}
 
 } // namespace ui

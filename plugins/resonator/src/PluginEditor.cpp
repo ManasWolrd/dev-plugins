@@ -2,7 +2,7 @@
 #include "PluginProcessor.h"
 
 ResonatorAudioProcessorEditor::ResonatorAudioProcessorEditor (ResonatorAudioProcessor& p)
-    : AudioProcessorEditor (&p)
+    : AudioProcessorEditor (ui::ColorPresetManager::PrepareEditor(p))
     , p_(p)
     , preset_panel_(*p.preset_manager_)
     , bar_(p)

@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "color_panel.hpp"
 #include "component.hpp"
 #include "preset_manager.hpp"
 
@@ -93,9 +94,10 @@ public:
 
             title_.setColour(juce::Label::ColourIds::textColourId, color);
             version_.setColour(juce::Label::ColourIds::textColourId, color);
-            simd_inst_.setColour(juce::Label::ColourIds::textColourId, color);
+            simd_inst_.setColour(juce::Label::textColourId, unsupported_simd_ ? ui::warning_fore : color);
         }
 
+        bool unsupported_simd_{};
         std::function<void()> on_click_;
         juce::Label title_;
         juce::Label version_;
@@ -127,22 +129,13 @@ public:
                 url.launchInDefaultBrowser();
             });
 
-            // ---------------- color preset ----------------
             menu.addSeparator();
-            juce::PopupMenu color_menu;
-            for (const auto& name : ui::ColorPresetManager::GetPresetNames()) {
-                color_menu.addItem(name, [this, name] {
-                    ui::ColorPresetManager::ApplyAndSavePreset(ui::ColorPresetManager::GetPreset(name));
-                    if (auto* editor = findParentComponentOfClass<juce::AudioProcessorEditor>()) {
-                        editor->repaint();
-                    }
-                });
-            }
-            color_menu.addSeparator();
-            color_menu.addItem("Open Config Folder", [] {
-                ui::ColorPresetManager::RevealConfigFolder();
+            const juce::Component::SafePointer<PresetPanel> panel(this);
+            menu.addItem("Edit Color", [panel] {
+                if (panel != nullptr) {
+                    panel->OpenColorPanel();
+                }
             });
-            menu.addSubMenu("Color Preset", color_menu);
 
             if (on_menu_showup) {
                 on_menu_showup(menu);
@@ -164,13 +157,14 @@ public:
     }
 
     void SetDspInstName(const char* name) {
+        options_button_.unsupported_simd_ = name == nullptr;
         if (name != nullptr) {
             options_button_.simd_inst_.setText(name, juce::dontSendNotification);
         }
         else {
             options_button_.simd_inst_.setText("unsupport cpu", juce::dontSendNotification);
-            options_button_.simd_inst_.setColour(juce::Label::ColourIds::textColourId, ui::warning_fore);
         }
+        options_button_.SetLabelColor(options_button_.isMouseOver(true));
     }
 
     void mouseDown(const juce::MouseEvent& event) override {
@@ -219,6 +213,29 @@ public:
 
     std::function<void(juce::PopupMenu&)> on_menu_showup;
 private:
+    void OpenColorPanel() {
+        if (auto* active = ColorPanel::GetActive()) {
+            active->toFront(true);
+            return;
+        }
+        if (auto* editor = findParentComponentOfClass<juce::AudioProcessorEditor>()) {
+            const juce::Component::SafePointer<PresetPanel> panel(this);
+            color_panel_ = std::make_unique<ColorPanel>(*editor, [panel] {
+                if (panel != nullptr) {
+                    panel->RefreshColors();
+                }
+            });
+        }
+    }
+
+    void RefreshColors() {
+        options_button_.SetLabelColor(options_button_.isMouseOver(true));
+        if (auto* editor = findParentComponentOfClass<juce::AudioProcessorEditor>()) {
+            ui::RefreshPaletteText(*editor);
+            editor->repaint();
+        }
+    }
+
     void buttonClicked(juce::Button* button) override {
         if (button == &saveButton) {
             fileChooser =
@@ -311,6 +328,7 @@ private:
     std::vector<juce::String> user_menu_names_;
     std::unique_ptr<juce::FileChooser> fileChooser;
     TitleButton options_button_;
+    std::unique_ptr<ColorPanel> color_panel_;
 
     static constexpr int kInitPatchMenuId = 1;
     static constexpr int kFactoryMenuBaseId = 1000;

@@ -5,7 +5,7 @@
 // ---------------------------------------- editor ----------------------------------------
 
 DispersiveDelayAudioProcessorEditor::DispersiveDelayAudioProcessorEditor (DispersiveDelayAudioProcessor& p)
-    : AudioProcessorEditor (&p)
+    : AudioProcessorEditor (ui::ColorPresetManager::PrepareEditor(p))
     , p_(p)
     , preset_panel_(*p.preset_manager_)
 {

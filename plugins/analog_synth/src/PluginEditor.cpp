@@ -4,7 +4,7 @@
 // ---------------------------------------- editor ----------------------------------------
 
 AnalogSynthAudioProcessorEditor::AnalogSynthAudioProcessorEditor (AnalogSynthAudioProcessor& p)
-    : AudioProcessorEditor (&p)
+    : AudioProcessorEditor (ui::ColorPresetManager::PrepareEditor(p))
     , p_(p)
     , preset_(*p.preset_manager_)
     , osc1_(p.synth_)

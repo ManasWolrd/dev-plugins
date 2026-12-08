@@ -168,7 +168,7 @@ void PzmapView::resized() {
 // ---------------------------------------- editor ----------------------------------------
 
 DeepPhaserAudioProcessorEditor::DeepPhaserAudioProcessorEditor(DeepPhaserAudioProcessor& p)
-    : AudioProcessorEditor(&p)
+    : AudioProcessorEditor(ui::ColorPresetManager::PrepareEditor(p))
     , p_(p)
     , preset_panel_(*p.preset_manager_)
     , pzmap_(p) {
