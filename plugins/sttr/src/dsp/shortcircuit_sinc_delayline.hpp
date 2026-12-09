@@ -83,8 +83,8 @@ public:
 
         // horizontal reduce per lane: transpose so each output lane holds the four
         // tap-chunk partial sums of one input lane, then collapse with a vertical add.
-        alignas(16) auto const tL = simd::Transpose(accL[0], accL[1], accL[2], accL[3]);
-        alignas(16) auto const tR = simd::Transpose(accR[0], accR[1], accR[2], accR[3]);
+        auto const tL = simd::Transpose(accL[0], accL[1], accL[2], accL[3]);
+        auto const tR = simd::Transpose(accR[0], accR[1], accR[2], accR[3]);
         l = tL[0] + tL[1] + tL[2] + tL[3];
         r = tR[0] + tR[1] + tR[2] + tR[3];
     }
@@ -113,8 +113,8 @@ public:
         // horizontal reduce per lane: transpose the 8x8 partial-sum matrix so each
         // output lane holds the eight tap-chunk sums of one input lane, then
         // collapse with a vertical add; only the low 4 lanes hold grain results.
-        alignas(32) auto const colL = Transpose8x8(accL);
-        alignas(32) auto const colR = Transpose8x8(accR);
+        auto const colL = Transpose8x8(accL);
+        auto const colR = Transpose8x8(accR);
         simd::Float256 const outL = colL[0] + colL[1] + colL[2] + colL[3] + colL[4] + colL[5] + colL[6] + colL[7];
         simd::Float256 const outR = colR[0] + colR[1] + colR[2] + colR[3] + colR[4] + colR[5] + colR[6] + colR[7];
         l = simd::Float128{outL[0], outL[1], outL[2], outL[3]};
@@ -194,7 +194,7 @@ private:
     /** Transpose an 8x8 matrix stored as 8 Float256 rows into 8 columns.
         Native 256-bit shuffle network: unpack lo/hi -> shuffle_ps -> permute2f128;
         compiles to vunpcklps / vunpckhps / vshufps / vperm2f128 under AVX2. */
-    static std::array<simd::Float256, 8> Transpose8x8(simd::Float256 const (&m)[8]) {
+    static simd::Array<simd::Float256, 8, 32> Transpose8x8(simd::Float256 const (&m)[8]) {
         using simd::Float256;
         using simd::Shuffle;
 
@@ -219,7 +219,7 @@ private:
         Float256 const v7 = Shuffle<Float256, 2, 3, 10, 11, 6, 7, 14, 15>(t5, t7);
 
         // vperm2f128: {lo,lo} then {hi,hi} of each (v_i, v_{i+4}) pair
-        return {
+        return {{
             Shuffle<Float256, 0, 1, 2, 3, 8, 9, 10, 11>(v0, v4),
             Shuffle<Float256, 0, 1, 2, 3, 8, 9, 10, 11>(v1, v5),
             Shuffle<Float256, 0, 1, 2, 3, 8, 9, 10, 11>(v2, v6),
@@ -228,7 +228,7 @@ private:
             Shuffle<Float256, 4, 5, 6, 7, 12, 13, 14, 15>(v1, v5),
             Shuffle<Float256, 4, 5, 6, 7, 12, 13, 14, 15>(v2, v6),
             Shuffle<Float256, 4, 5, 6, 7, 12, 13, 14, 15>(v3, v7),
-        };
+        }};
     }
 
     static size_t NextPow2(size_t v) {

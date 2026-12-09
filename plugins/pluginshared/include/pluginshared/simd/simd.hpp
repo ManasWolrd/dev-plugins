@@ -179,7 +179,7 @@ static inline Float256 Broadcast(float i) noexcept {
     return Float256{i, i, i, i, i, i, i, i};
 }
 
-static inline std::array<Float128, 4> Transpose(Float128 x0, Float128 x1, Float128 x2, Float128 x3) noexcept {
+static inline Array<Float128, 4, 16> Transpose(Float128 x0, Float128 x1, Float128 x2, Float128 x3) noexcept {
     Float128 tmp0 = Shuffle<Float128, 0, 4, 1, 5>(x0, x1); // row0[0], row1[0], row0[1], row1[1]
     Float128 tmp1 = Shuffle<Float128, 2, 6, 3, 7>(x0, x1); // row0[2], row1[2], row0[3], row1[3]
     Float128 tmp2 = Shuffle<Float128, 0, 4, 1, 5>(x2, x3); // row2[0], row3[0], row2[1], row3[1]
@@ -190,22 +190,22 @@ static inline std::array<Float128, 4> Transpose(Float128 x0, Float128 x1, Float1
     Float128 row2 = Shuffle<Float128, 0, 1, 4, 5>(tmp1, tmp3); // [r0c2, r1c1, r2c2, r3c2]
     Float128 row3 = Shuffle<Float128, 2, 3, 6, 7>(tmp1, tmp3); // [r0c3, r1c3, r2c3, r3c3]
 
-    return {row0, row1, row2, row3};
+    return {{row0, row1, row2, row3}};
 }
 
 static inline Float256 Combine(Float128 lo, Float128 hi) noexcept {
     return Float256{lo[0], lo[1], lo[2], lo[3], hi[0], hi[1], hi[2], hi[3]};
 }
 
-static inline std::array<Float128, 2> Break(Float256 x) noexcept {
-    return {
+static inline Array<Float128, 2, 16> Break(Float256 x) noexcept {
+    return {{
         Float128{x[0], x[1], x[2], x[3]},
         Float128{x[4], x[5], x[6], x[7]}
-    };
+    }};
 }
 
-static inline std::array<Float256, 4> Transpose256(Float128 a, Float128 b, Float128 c, Float128 d, Float128 e,
-                                                   Float128 f, Float128 g, Float128 h) noexcept {
+static inline Array<Float256, 4, 32> Transpose256(Float128 a, Float128 b, Float128 c, Float128 d, Float128 e,
+                                                  Float128 f, Float128 g, Float128 h) noexcept {
     Float256 x0 = Combine(a, e);
     Float256 x1 = Combine(b, f);
     Float256 x2 = Combine(c, g);
@@ -221,7 +221,7 @@ static inline std::array<Float256, 4> Transpose256(Float128 a, Float128 b, Float
     Float256 out2 = Shuffle<Float256, 0, 1, 8, 9, 4, 5, 12, 13>(m1, m3);
     Float256 out3 = Shuffle<Float256, 2, 3, 10, 11, 6, 7, 14, 15>(m1, m3);
 
-    return {out0, out1, out2, out3};
+    return {{out0, out1, out2, out3}};
 }
 
 static inline float ReduceAdd(Float128 x) noexcept {

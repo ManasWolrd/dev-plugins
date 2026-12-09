@@ -11,7 +11,7 @@ using ScatterBlock256 = simd::Array<simd::Float256, 2, 32>;
 static inline ScatterBlock128 ScatterBaseline(const ScatterBlock128& x) noexcept {
     auto columns = x[0] + x[1] + x[2] + x[3];
     auto common = columns * -0.5f + simd::ReduceAdd(columns) * 0.25f;
-    alignas(16) auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
+    auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
     auto rows = (a + b + c + d) * -0.5f;
     return {{common + x[0] + rows[0], common + x[1] + rows[1],
              common + x[2] + rows[2], common + x[3] + rows[3]}};
@@ -28,7 +28,7 @@ static inline ScatterBlock128 ScatterCandidate(const ScatterBlock128& x) noexcep
 #elif defined(SIMD_USE_NEON)
     auto rows = simd::Float128(vpaddq_f32(vpaddq_f32(x[0], x[1]), vpaddq_f32(x[2], x[3]))) * -0.5f;
 #else
-    alignas(16) auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
+    auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
     auto rows = ((a + b) + (c + d)) * -0.5f;
 #endif
     return {{x[0] + (common + rows[0]), x[1] + (common + rows[1]),
@@ -59,8 +59,8 @@ static inline simd::Float256 BaselineSumRows(simd::Float256 x) noexcept {
 }
 
 static inline ScatterBlock256 ScatterBaseline(const ScatterBlock256& x) noexcept {
-    alignas(16) auto [a, b] = simd::Break(x[0]);
-    alignas(16) auto [c, d] = simd::Break(x[1]);
+    auto [a, b] = simd::Break(x[0]);
+    auto [c, d] = simd::Break(x[1]);
     auto columns = a + b + c + d;
     auto column_sum = simd::Combine(columns, columns);
     auto common = 0.25f * simd::ReduceAdd(x[0] + x[1]);

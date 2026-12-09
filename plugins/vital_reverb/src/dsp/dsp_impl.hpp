@@ -682,7 +682,7 @@ private:
         simd::Float128 t = simd::Frac(rpos);
 
         // load [-1, 0, 1, 2]
-        alignas(16) auto [yn1, y0, y1, y2] = simd::Transpose(simd::Loadu128(feedback_ptrs_[idx * 4] + irpos[0]),
+        auto [yn1, y0, y1, y2] = simd::Transpose(simd::Loadu128(feedback_ptrs_[idx * 4] + irpos[0]),
                                                              simd::Loadu128(feedback_ptrs_[idx * 4 + 1] + irpos[1]),
                                                              simd::Loadu128(feedback_ptrs_[idx * 4 + 2] + irpos[2]),
                                                              simd::Loadu128(feedback_ptrs_[idx * 4 + 3] + irpos[3]));
@@ -702,7 +702,7 @@ private:
 
 #ifndef SIMD_HAS_AVX2
         // load [-1, 0, 1, 2]
-        alignas(32) auto [yn1, y0, y1, y2] = simd::Transpose256(simd::Loadu128(feedback_ptrs_[idx * 8] + irpos[0]),
+        auto [yn1, y0, y1, y2] = simd::Transpose256(simd::Loadu128(feedback_ptrs_[idx * 8] + irpos[0]),
                                                                 simd::Loadu128(feedback_ptrs_[idx * 8 + 1] + irpos[1]),
                                                                 simd::Loadu128(feedback_ptrs_[idx * 8 + 2] + irpos[2]),
                                                                 simd::Loadu128(feedback_ptrs_[idx * 8 + 3] + irpos[3]),

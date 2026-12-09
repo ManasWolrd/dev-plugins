@@ -11,13 +11,12 @@ using Input = simd::Array<Float128, 8, 16>;
 using Output = simd::Array<Float256, 4, 32>;
 
 Output Baseline(const Input& x) {
-    alignas(32) auto [a, b, c, d] = simd::Transpose256(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]);
-    return {{a, b, c, d}};
+    return simd::Transpose256(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]);
 }
 
 Output TransposeHalves(const Input& x) {
-    alignas(16) auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
-    alignas(16) auto [e, f, g, h] = simd::Transpose(x[4], x[5], x[6], x[7]);
+    auto [a, b, c, d] = simd::Transpose(x[0], x[1], x[2], x[3]);
+    auto [e, f, g, h] = simd::Transpose(x[4], x[5], x[6], x[7]);
     return {{simd::Combine(a, e), simd::Combine(b, f), simd::Combine(c, g), simd::Combine(d, h)}};
 }
 
@@ -76,7 +75,7 @@ void Measure(benchmark::State& state) {
             for (auto& input : inputs) {
                 const auto out = Transpose(input);
                 for (int column = 0; column < 4; ++column) {
-                    alignas(16) auto [lo, hi] = simd::Break(out[column]);
+                    auto [lo, hi] = simd::Break(out[column]);
                     input[column] = lo;
                     input[column + 4] = hi;
                 }
