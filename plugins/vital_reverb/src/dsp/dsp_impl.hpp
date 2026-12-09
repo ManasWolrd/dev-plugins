@@ -199,8 +199,9 @@ private:
         float delta_low_coefficient = (low_coefficient_ - current_low_coefficient) * tick_increment;
         float delta_high_coefficient = (high_coefficient_ - current_high_coefficient) * tick_increment;
 
-        low_amplitude_ = 1.0f - qwqdsp::convert::Db2Gain(param_.low_damp_db);
-        high_amplitude_ = qwqdsp::convert::Db2Gain(param_.high_damp_db);
+        bool const flatten_feedback = param_.freeze && param_.flat;
+        low_amplitude_ = flatten_feedback ? 0.0f : 1.0f - qwqdsp::convert::Db2Gain(param_.low_damp_db);
+        high_amplitude_ = flatten_feedback ? 1.0f : qwqdsp::convert::Db2Gain(param_.high_damp_db);
         float delta_low_amplitude = (low_amplitude_ - current_low_amplitude) * tick_increment;
         float delta_high_amplitude = (high_amplitude_ - current_high_amplitude) * tick_increment;
 
@@ -284,7 +285,7 @@ private:
         auto feedback_offset3 = feedback_offsets_[2];
         auto feedback_offset4 = feedback_offsets_[3];
 
-        float input_gain = param_.freeze ? 0.0f : 1.0f;
+        float const input_gain = param_.freeze && param_.cut ? 0.0f : 1.0f;
 
         for (int i = 0; i < num_samples; ++i) {
             // paralle chorus delaylines
@@ -315,10 +316,10 @@ private:
                 input = simd::Float128{left[i], right[i], left[i], right[i]};
             }
             auto filtered_input =
-                high_pre_filter_.TickLowpass(input * input_gain, simd::BroadcastF128(current_high_pre_coefficient));
+                high_pre_filter_.TickLowpass(input, simd::BroadcastF128(current_high_pre_coefficient));
             filtered_input =
                 low_pre_filter_.TickLowpass(input, simd::BroadcastF128(current_low_pre_coefficient)) - filtered_input;
-            auto scaled_input = filtered_input * 0.5f;
+            auto scaled_input = filtered_input * (0.5f * input_gain);
 
             // paralle polyphase allpass
             auto allpass_read1 = ReadAllpass(0, allpass_offset1);
@@ -372,10 +373,10 @@ private:
                 high_shelf_filters_[2].TickLowpass(write3, simd::BroadcastF128(current_high_coefficient));
             auto high_filtered4 =
                 high_shelf_filters_[3].TickLowpass(write4, simd::BroadcastF128(current_high_coefficient));
-            write1 = high_filtered1 + (current_high_amplitude) * (write1 - high_filtered1);
-            write2 = high_filtered2 + (current_high_amplitude) * (write2 - high_filtered2);
-            write3 = high_filtered3 + (current_high_amplitude) * (write3 - high_filtered3);
-            write4 = high_filtered4 + (current_high_amplitude) * (write4 - high_filtered4);
+            write1 += (1.0f - current_high_amplitude) * (high_filtered1 - write1);
+            write2 += (1.0f - current_high_amplitude) * (high_filtered2 - write2);
+            write3 += (1.0f - current_high_amplitude) * (high_filtered3 - write3);
+            write4 += (1.0f - current_high_amplitude) * (high_filtered4 - write4);
 
             auto low_filtered1 =
                 low_shelf_filters_[0].TickLowpass(write1, simd::BroadcastF128(current_low_coefficient));
@@ -507,8 +508,9 @@ private:
         float delta_low_coefficient = (low_coefficient_ - current_low_coefficient) * tick_increment;
         float delta_high_coefficient = (high_coefficient_ - current_high_coefficient) * tick_increment;
 
-        low_amplitude_ = 1.0f - qwqdsp::convert::Db2Gain(param_.low_damp_db);
-        high_amplitude_ = qwqdsp::convert::Db2Gain(param_.high_damp_db);
+        bool const flatten_feedback = param_.freeze && param_.flat;
+        low_amplitude_ = flatten_feedback ? 0.0f : 1.0f - qwqdsp::convert::Db2Gain(param_.low_damp_db);
+        high_amplitude_ = flatten_feedback ? 1.0f : qwqdsp::convert::Db2Gain(param_.high_damp_db);
         float delta_low_amplitude = (low_amplitude_ - current_low_amplitude) * tick_increment;
         float delta_high_amplitude = (high_amplitude_ - current_high_amplitude) * tick_increment;
 
@@ -580,7 +582,7 @@ private:
         auto feedback_offset2 = feedback_offsets_[1];
         float const feedback_smooth = feedback_offset_smooth_factor_;
 
-        float input_gain = param_.freeze ? 0.0f : 1.0f;
+        float const input_gain = param_.freeze && param_.cut ? 0.0f : 1.0f;
 
         for (int i = 0; i < num_samples; ++i) {
             // paralle chorus delaylines
@@ -607,12 +609,11 @@ private:
             else {
                 input = simd::Float128{left[i], right[i], left[i], right[i]};
             }
-            input *= input_gain;
             auto pre_high_coeff_v = simd::BroadcastF128(current_high_pre_coefficient);
             auto pre_low_coeff_v = simd::BroadcastF128(current_low_pre_coefficient);
             auto filtered_input = high_pre_filter_.TickLowpass(input, pre_high_coeff_v);
             filtered_input = low_pre_filter_.TickLowpass(input, pre_low_coeff_v) - filtered_input;
-            auto scaled_input = simd::Combine(filtered_input, filtered_input) * 0.5f;
+            auto scaled_input = simd::Combine(filtered_input, filtered_input) * (0.5f * input_gain);
 
             // paralle polyphase allpass
             auto allpass_read1 = ReadAllpass(0, allpass_offset1);
@@ -638,8 +639,8 @@ private:
             auto low_coeff_v = simd::BroadcastF256(current_low_coefficient);
             auto high_filtered1 = high_shelf_filters_[0].TickLowpass(write1, high_coeff_v);
             auto high_filtered2 = high_shelf_filters_[1].TickLowpass(write2, high_coeff_v);
-            write1 = high_filtered1 + (current_high_amplitude) * (write1 - high_filtered1);
-            write2 = high_filtered2 + (current_high_amplitude) * (write2 - high_filtered2);
+            write1 += (1.0f - current_high_amplitude) * (high_filtered1 - write1);
+            write2 += (1.0f - current_high_amplitude) * (high_filtered2 - write2);
 
             auto low_filtered1 = low_shelf_filters_[0].TickLowpass(write1, low_coeff_v);
             auto low_filtered2 = low_shelf_filters_[1].TickLowpass(write2, low_coeff_v);

@@ -53,6 +53,8 @@ public:
          0.0f
     };
     pluginshared::BoolParam freeze{"freeze", false};
+    pluginshared::BoolParam cut{"cut", true};
+    pluginshared::BoolParam flat{"flat", false};
 
     void BuildLayout(juce::AudioProcessorValueTreeState::ParameterLayout& layout) {
         layout += chorus_amount;
@@ -68,6 +70,8 @@ public:
         layout += decay;
         layout += predelay;
         layout += freeze;
+        layout += cut;
+        layout += flat;
     }
 
     [[nodiscard]] vital_reverb::Param ToDspParam() {
@@ -85,6 +89,8 @@ public:
         p.decay_ms = decay.Get();
         p.pre_delay = predelay.Get();
         p.freeze = freeze.Get();
+        p.cut = cut.Get();
+        p.flat = flat.Get();
         return p;
     }
 };

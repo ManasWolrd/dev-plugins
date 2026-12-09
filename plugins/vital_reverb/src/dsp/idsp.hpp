@@ -18,6 +18,8 @@ struct Param {
     float decay_ms{1000.0f};
     float pre_delay{0.0f};
     bool freeze{false};
+    bool cut{true};
+    bool flat{false};
 };
 
 class Idsp {

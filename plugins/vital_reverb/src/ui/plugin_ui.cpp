@@ -34,6 +34,10 @@ PluginUi::PluginUi(EmptyAudioProcessor& p)
     addAndMakeVisible(predelay_);
     freeze_.BindParam(p.params_.freeze.ptr_);
     addAndMakeVisible(freeze_);
+    cut_.BindParam(p.params_.cut.ptr_);
+    addAndMakeVisible(cut_);
+    flat_.BindParam(p.params_.flat.ptr_);
+    addAndMakeVisible(flat_);
 
     panic_.onClick = [&p] { p.panic_flag_ = true; };
     addAndMakeVisible(panic_);
@@ -47,6 +51,8 @@ void PluginUi::resized() {
 
     auto top = b.removeFromTop(30);
     freeze_.setBounds(top.removeFromLeft(80).reduced(2));
+    cut_.setBounds(top.removeFromLeft(80).reduced(2));
+    flat_.setBounds(top.removeFromLeft(80).reduced(2));
     panic_.setBounds(top.removeFromLeft(70).reduced(2));
 
     int w = b.getWidth() / 6;

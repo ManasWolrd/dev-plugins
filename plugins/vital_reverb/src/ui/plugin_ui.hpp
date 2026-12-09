@@ -20,6 +20,8 @@ private:
     pluginshared::PresetPanel preset_;
 
     ui::Switch freeze_{"freeze"};
+    ui::Switch cut_{"cut"};
+    ui::Switch flat_{"flat"};
     ui::FlatButton panic_{"PANIC"};
     ui::Dial chorus_amount_{"CHOR AMT"};
     ui::Dial chorus_freq_{"CHOR FREQ"};
