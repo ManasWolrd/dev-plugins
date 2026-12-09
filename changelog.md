@@ -4,15 +4,42 @@
 - Changed: the LFO rate is split into a mode (free / tempo / triple / dot) and a discrete division knob. Divisions no longer interpolate, the rate table order was fixed so a smaller division is faster, and the range is now `0` … `1/16` (`1/16` = 8 Hz at 120 BPM).
 - Changed: the editor is laid out from fixed component sizes (70×90 dial cells), which makes it 530×210.
 - Removed: tempo division interpolation, the PPQ-sync / tempo-snap toggles and the phase reset menu item. Every tempo mode now locks phase to the host transport.
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 
 ## SteepFlanger
 
 - Changed: LFO rates use the same redesign as VitalChorus — a mode dropdown (free / tempo / triple / dot) plus discrete divisions, always locked to the host transport.
 - Fixed: tempo division labels were inverted relative to the actual rate; the table is now monotonic and matches its labels.
 - Changed: the barberpole speed range, its default, the enable switch label and the panel title were adjusted to fit the new selector.
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 
 ## DeepPhaser
 
 - Changed: the barberpole LFO rate uses the same redesign as VitalChorus — a mode dropdown plus discrete divisions, always locked to the host transport.
 - Fixed: tempo division labels were inverted relative to the actual rate; the table is now monotonic and matches its labels.
 - Removed: the phase reset button and menu item, tempo division interpolation, and the PPQ-sync / tempo-snap toggles.
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## DispersiveDelay
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## GreenVocoder
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## Resonator
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## VitalReverb
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## WarpCore
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
+
+## STTR
+
+- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
