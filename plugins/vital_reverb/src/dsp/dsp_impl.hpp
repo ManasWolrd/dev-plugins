@@ -36,6 +36,7 @@ static constexpr float kMinDecayTime = 0.1f;
 static constexpr float kMaxDecayTime = 100.0f;
 static constexpr float kMaxChorusFrequency = 16.0f;
 static constexpr float kChorusShiftAmount = 0.9f;
+static constexpr float kChorusDelayMargin = 8.0f * static_cast<float>(simd::LaneSize<simd::Float128>);
 static constexpr float kSampleDelayMultiplier = 0.05f;
 static constexpr float kSampleIncrementMultiplier = 0.05f;
 
@@ -264,10 +265,10 @@ private:
 
         auto current_chorus_amount = chorus_amount_;
         chorus_amount_ = simd::Broadcast<SimdT>(param_.chorus_amount * kMaxChorusDrift * fs_ratio_);
-        chorus_amount_ = simd::Min(chorus_amount_, delay1 - 8 * simd::LaneSize<simd::Float128>);
-        chorus_amount_ = simd::Min(chorus_amount_, delay2 - 8 * simd::LaneSize<simd::Float128>);
-        chorus_amount_ = simd::Min(chorus_amount_, delay3 - 8 * simd::LaneSize<simd::Float128>);
-        chorus_amount_ = simd::Min(chorus_amount_, delay4 - 8 * simd::LaneSize<simd::Float128>);
+        chorus_amount_ = simd::Min(chorus_amount_, delay1 - kChorusDelayMargin);
+        chorus_amount_ = simd::Min(chorus_amount_, delay2 - kChorusDelayMargin);
+        chorus_amount_ = simd::Min(chorus_amount_, delay3 - kChorusDelayMargin);
+        chorus_amount_ = simd::Min(chorus_amount_, delay4 - kChorusDelayMargin);
         auto delta_chorus_amount = (chorus_amount_ - current_chorus_amount) * tick_increment;
         current_chorus_amount = current_chorus_amount * size_mult;
 
@@ -533,8 +534,8 @@ private:
 
         auto current_chorus_amount = chorus_amount_;
         chorus_amount_ = simd::BroadcastF256(param_.chorus_amount * kMaxChorusDrift * fs_ratio_);
-        chorus_amount_ = simd::Min(chorus_amount_, delay1 - 8 * simd::LaneSize<simd::Float128>);
-        chorus_amount_ = simd::Min(chorus_amount_, delay2 - 8 * simd::LaneSize<simd::Float128>);
+        chorus_amount_ = simd::Min(chorus_amount_, delay1 - kChorusDelayMargin);
+        chorus_amount_ = simd::Min(chorus_amount_, delay2 - kChorusDelayMargin);
         auto delta_chorus_amount = (chorus_amount_ - current_chorus_amount) * tick_increment;
         current_chorus_amount = current_chorus_amount * size_mult;
 

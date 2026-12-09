@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 #include <vector>
 #include "../align_allocator.hpp"
 #include "../simd/inst.hpp"
@@ -88,7 +89,7 @@ private:
                                simd::Loadu128(buffer_.data() + irpos[6]), simd::Loadu128(buffer_.data() + irpos[7]));
 #else
         float const* raw = buffer_.data();
-        __m256i base_vindex = (__m256)irpos;
+        auto const base_vindex = (__m256i)(irpos);
         auto yn1 = (simd::Float256)(_mm256_i32gather_ps(raw, base_vindex, 4));
         auto y0 =
             (simd::Float256)(_mm256_i32gather_ps(raw, _mm256_add_epi32(base_vindex, _mm256_set1_epi32(1)), 4));
