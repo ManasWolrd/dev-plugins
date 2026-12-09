@@ -16,3 +16,6 @@
 [submodule "libs/DSPark"]
 	path = libs/DSPark
 	url = https://github.com/CristianMoresi/DSPark.git
+[submodule "libs/benchmark"]
+	path = libs/benchmark
+	url = https://github.com/google/benchmark.git

@@ -33,7 +33,7 @@ struct Tdf2LaneN {
         SimdT z2_im_l;
         SimdT z2_im_r;
     };
-    simd::Array256<Tdf2State, global::kMaxBands * global::kMaxPoles / simd::LaneSize<SimdT>> state{};
+    simd::Array<Tdf2State, global::kMaxBands * global::kMaxPoles / simd::LaneSize<SimdT>, 32> state{};
 
     void Reset() noexcept {
         state.fill(Tdf2State{});
@@ -561,7 +561,7 @@ private:
     }
 
     static simd::Float128 GetTailGain(simd::Float128, int num_warp) {
-        constexpr simd::Array128<simd::Float128, 4> kBandGainLut{
+        constexpr simd::Array<simd::Float128, 4, 16> kBandGainLut{
             simd::Float128{1.0f, 1.0f, 1.0f, 1.0f},
             simd::Float128{1.0f, 0.0f, 0.0f, 0.0f},
             simd::Float128{1.0f, 1.0f, 0.0f, 0.0f},
@@ -571,7 +571,7 @@ private:
     }
 
     static simd::Float256 GetTailGain(simd::Float256, int num_warp) {
-        constexpr simd::Array256<simd::Float256, 8> kBandGainLut{
+        constexpr simd::Array<simd::Float256, 8, 32> kBandGainLut{
             simd::Float256{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f},
             simd::Float256{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
             simd::Float256{1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},

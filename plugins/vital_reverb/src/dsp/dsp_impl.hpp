@@ -7,7 +7,7 @@
 #include "pluginshared/dsp/delay_line_multiple.hpp"
 #include "pluginshared/dsp/delay_line_single.hpp"
 #include "pluginshared/dsp/one_pole_tpt.hpp"
-#include "pluginshared/simd/selected.hpp"
+#include "scatter.hpp"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
@@ -39,10 +39,10 @@ static constexpr float kChorusShiftAmount = 0.9f;
 static constexpr float kSampleDelayMultiplier = 0.05f;
 static constexpr float kSampleIncrementMultiplier = 0.05f;
 
-static constexpr simd::Array256 kAllpassDelays{
+static constexpr simd::Array<int, kNetworkSize, 32> kAllpassDelays{
     std::array{1001, 799, 933, 876, 895, 807, 907, 853, 957, 1019, 711, 567, 833, 779, 663, 997}
 };
-static constexpr simd::Array256 kFeedbackDelays{
+static constexpr simd::Array<float, kNetworkSize, 32> kFeedbackDelays{
     std::array<float, kNetworkSize>{6753.2f, 9278.4f, 7704.5f, 11328.5f, 9701.12f, 5512.5f, 8480.45f, 5638.65f,
                                     3120.73f, 3429.5f, 3626.37f, 7713.52f, 4521.54f, 6518.97f, 5265.56f, 5630.25}
 };
@@ -343,26 +343,9 @@ private:
             auto allpass_output3 = allpass_read3 + allpass_delay_input3 * kAllpassFeedback;
             auto allpass_output4 = allpass_read4 + allpass_delay_input4 * kAllpassFeedback;
 
-            // scatter matrix
-            // write1 = 0.25 * Sum(All) + Ao0 - 0.5 * Sum(Ao0) - 0.5 * (Ao0 + Ao1 + Ao2 + Ao3)
-            // write2 = 0.25 * Sum(All) + Ao1 - 0.5 * Sum(Ao1) - 0.5 * (Ao0 + Ao1 + Ao2 + Ao3)
-            // write3 = 0.25 * Sum(All) + Ao2 - 0.5 * Sum(Ao2) - 0.5 * (Ao0 + Ao1 + Ao2 + Ao3)
-            // write4 = 0.25 * Sum(All) + Ao3 - 0.5 * Sum(Ao3) - 0.5 * (Ao0 + Ao1 + Ao2 + Ao3)
-            auto total_rows = allpass_output1 + allpass_output2 + allpass_output3 + allpass_output4;
-            auto other_feedback = total_rows * (-0.5f) + (simd::ReduceAdd(total_rows) * 0.25f);
-
-            auto write1 = other_feedback + allpass_output1;
-            auto write2 = other_feedback + allpass_output2;
-            auto write3 = other_feedback + allpass_output3;
-            auto write4 = other_feedback + allpass_output4;
-
-            alignas(16) auto [t1, t2, t3, t4] =
-                simd::Transpose(allpass_output1, allpass_output2, allpass_output3, allpass_output4);
-            auto adjacent_feedback = (t1 + t2 + t3 + t4) * (-0.5f);
-            write1 += adjacent_feedback[0];
-            write2 += adjacent_feedback[1];
-            write3 += adjacent_feedback[2];
-            write4 += adjacent_feedback[3];
+            auto [write1, write2, write3, write4] =
+                dsp_detail::Scatter(dsp_detail::ScatterBlock128{{allpass_output1, allpass_output2,
+                                                                 allpass_output3, allpass_output4}});
 
             // damp filter
             auto high_filtered1 =
@@ -418,22 +401,8 @@ private:
             feedback_ptrs_[14][write_index_] = store4[2];
             feedback_ptrs_[15][write_index_] = store4[3];
 
-            // scatter matrix
-            auto total_allpass = store1 + store2 + store3 + store4;
-            auto other_feedback_allpass = total_allpass * (-0.5f) + (simd::ReduceAdd(total_allpass) * 0.25f);
-
-            auto feed_forward1 = other_feedback_allpass + store1;
-            auto feed_forward2 = other_feedback_allpass + store2;
-            auto feed_forward3 = other_feedback_allpass + store3;
-            auto feed_forward4 = other_feedback_allpass + store4;
-
-            alignas(16) auto [s1, s2, s3, s4] = simd::Transpose(store1, store2, store3, store4);
-            auto adjacent_feedback_allpass = (s1 + s2 + s3 + s4) * (-0.5f);
-
-            feed_forward1 += (adjacent_feedback_allpass[0]);
-            feed_forward2 += (adjacent_feedback_allpass[1]);
-            feed_forward3 += (adjacent_feedback_allpass[2]);
-            feed_forward4 += (adjacent_feedback_allpass[3]);
+            auto [feed_forward1, feed_forward2, feed_forward3, feed_forward4] =
+                dsp_detail::Scatter(dsp_detail::ScatterBlock128{{store1, store2, store3, store4}});
 
             // predelay
             auto total = write1 + write2 + write3 + write4;
@@ -629,10 +598,8 @@ private:
             auto allpass_output1 = allpass_read1 + allpass_delay_input1 * kAllpassFeedback;
             auto allpass_output2 = allpass_read2 + allpass_delay_input2 * kAllpassFeedback;
 
-            // scatter matrix
-            simd::Float256 write1;
-            simd::Float256 write2;
-            _ScatterLane8(allpass_output1, allpass_output2, write1, write2);
+            alignas(32) auto [write1, write2] =
+                dsp_detail::Scatter(dsp_detail::ScatterBlock256{{allpass_output1, allpass_output2}});
 
             // damp filter
             auto high_coeff_v = simd::BroadcastF256(current_high_coefficient);
@@ -655,10 +622,8 @@ private:
             write_index_ = (write_index_ + 1) & feedback_mask_;
             PushFeedback(store1, store2);
 
-            // scatter matrix
-            simd::Float256 feed_forward1;
-            simd::Float256 feed_forward2;
-            _ScatterLane8(store1, store2, feed_forward1, feed_forward2);
+            alignas(32) auto [feed_forward1, feed_forward2] =
+                dsp_detail::Scatter(dsp_detail::ScatterBlock256{{store1, store2}});
 
             // predelay
             auto total = write1 + write2;
@@ -826,33 +791,6 @@ private:
         float const* raw = reinterpret_cast<const float*>(buffer.data());
         return (simd::Float256)(_mm256_i32gather_ps(raw, vindex, 4));
 #endif
-    }
-
-    // Float256(Ao0, Ao1) -> Float256(ReduceAdd(Ao0), ReduceAdd(Ao1))
-    static simd::Float256 _InternalSum(simd::Float256 x) noexcept {
-#ifdef SIMD_HAS_AVX2
-        __m256 t1 = _mm256_add_ps(x, _mm256_permute_ps(x, _MM_SHUFFLE(2, 3, 0, 1)));
-        __m256 y = _mm256_add_ps(t1, _mm256_permute_ps(t1, _MM_SHUFFLE(1, 0, 3, 2)));
-        return y;
-#else
-        float s0 = x[0] + x[1] + x[2] + x[3];
-        float s1 = x[4] + x[5] + x[6] + x[7];
-        return simd::Float256{s0, s0, s0, s0, s1, s1, s1, s1};
-#endif
-    }
-
-    static void _ScatterLane8(simd::Float256 in1, simd::Float256 in2, simd::Float256& out1,
-                                     simd::Float256& out2) noexcept {
-        alignas(32) auto [ao1, ao2] = simd::Break(in1);
-        alignas(32) auto [ao3, ao4] = simd::Break(in2);
-        auto row_sum = ao1 + ao2 + ao3 + ao4;
-        auto total_rows = simd::Combine(row_sum, row_sum);
-        auto sum_all = simd::ReduceAdd(in1 + in2);
-        auto sum_ao01 = _InternalSum(in1);
-        auto sum_ao23 = _InternalSum(in2);
-        auto common = 0.25f * sum_all;
-        out1 = common + in1 - 0.5f * (sum_ao01 + total_rows);
-        out2 = common + in2 - 0.5f * (sum_ao23 + total_rows);
     }
 
     static constexpr int kContainerSize = kNetworkSize / simd::LaneSize<SimdT>;

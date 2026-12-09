@@ -5,6 +5,7 @@
 #include <complex>
 #include <cstddef>
 #include <type_traits>
+#include <utility>
 
 #include "config.hpp"
 #include "platform.hpp"
@@ -28,12 +29,28 @@ using Int256 = int __attribute__((vector_size(32)));
 using Uint256 = unsigned int __attribute__((vector_size(32)));
 #endif
 
-template <class T, size_t N>
-struct alignas(16) Array128 : public std::array<T, N> {};
-template <class T, size_t N>
-struct alignas(32) Array256 : public std::array<T, N> {};
-template <class T, size_t N>
-struct alignas(alignof(T)) Array : public std::array<T, N> {};
+template <class T, std::size_t N, std::size_t Alignment = alignof(T)>
+struct alignas(Alignment) Array : public std::array<T, N> {};
+
+template <std::size_t I, class T, std::size_t N, std::size_t Alignment>
+constexpr T& get(Array<T, N, Alignment>& array) noexcept {
+    return std::get<I>(static_cast<std::array<T, N>&>(array));
+}
+
+template <std::size_t I, class T, std::size_t N, std::size_t Alignment>
+constexpr const T& get(const Array<T, N, Alignment>& array) noexcept {
+    return std::get<I>(static_cast<const std::array<T, N>&>(array));
+}
+
+template <std::size_t I, class T, std::size_t N, std::size_t Alignment>
+constexpr T&& get(Array<T, N, Alignment>&& array) noexcept {
+    return std::move(simd::get<I>(array));
+}
+
+template <std::size_t I, class T, std::size_t N, std::size_t Alignment>
+constexpr const T&& get(const Array<T, N, Alignment>&& array) noexcept {
+    return std::move(simd::get<I>(array));
+}
 
 template <class T>
 static constexpr int LaneSize = sizeof(T) / sizeof(float);
@@ -372,3 +389,13 @@ using Complex128 = SimdComplex<simd::Float128>;
 using Complex256 = SimdComplex<simd::Float256>;
 
 } // namespace simd
+
+namespace std {
+
+template <class T, size_t N, size_t Alignment>
+struct tuple_size<simd::Array<T, N, Alignment>> : tuple_size<array<T, N>> {};
+
+template <size_t I, class T, size_t N, size_t Alignment>
+struct tuple_element<I, simd::Array<T, N, Alignment>> : tuple_element<I, array<T, N>> {};
+
+} // namespace std

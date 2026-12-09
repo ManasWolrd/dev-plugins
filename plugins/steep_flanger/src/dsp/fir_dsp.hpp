@@ -387,8 +387,8 @@ private:
     DspShared<inst, SimdT>& shared_;
 
     juce::SpinLock coeffs_lock_;
-    simd::Array256<float, global::kSIMDMaxCoeffLen> coeffs_{};
-    simd::Array256<float, global::kSIMDMaxCoeffLen> last_coeffs_{};
+    simd::Array<float, global::kSIMDMaxCoeffLen, 32> coeffs_{};
+    simd::Array<float, global::kSIMDMaxCoeffLen, 32> last_coeffs_{};
     std::atomic<bool> have_new_coeff_{}; // dsp just updated its fir coeff
     qwqdsp_spectral::ComplexFFT complex_fft_;
     float fir_gain_{1.0f};
