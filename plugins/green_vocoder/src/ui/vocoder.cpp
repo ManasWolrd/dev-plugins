@@ -10,7 +10,7 @@ Vocoder::Vocoder(AudioPluginAudioProcessor& p) {
     shift_pitch_.BindParam(p.params_.shift_pitch.ptr_);
     addAndMakeVisible(shift_pitch_);
     shift_pitch_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(shift_pitch_title_);
+    ::ui::SetPaletteTextColor(shift_pitch_title_);
     addAndMakeVisible(shift_pitch_title_);
     vocoder_type_.BindParam(p.params_.vocoder_type.ptr_, true);
     vocoder_type_.on_value_changed = [this](int) { OnVocoderTypeChanged(); };

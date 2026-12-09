@@ -52,7 +52,7 @@ private:
 } // namespace
 
 void FilterView::paint(juce::Graphics& g) {
-    g.fillAll(ui::black_bg);
+    g.fillAll(ui::chart_background);
 
     float const freq_to_omega = std::numbers::pi_v<float> * 2 / static_cast<float>(p_.getSampleRate());
     float const filter_radius = p_.params_.spread.Get() * 8 * 12;
@@ -76,7 +76,7 @@ void FilterView::paint(juce::Graphics& g) {
         return juce::jmap(gg, -24.0f, 12.0f, h, 0.0f);
     };
 
-    g.setColour(ui::line_fore);
+    g.setColour(ui::chart_line);
     int const w = getWidth();
     juce::Point<float> last{0, eval_y(0.0f)};
     for (int i = 1; i < w; ++i) {

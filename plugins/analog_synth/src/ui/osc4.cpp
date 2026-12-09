@@ -3,7 +3,7 @@
 
 namespace analogsynth {
 Osc4Gui::Osc4Gui(Synth& synth) {
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     title_.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(title_);
     detune_.BindParam(synth.param_osc4_w0_detune.ptr_);
@@ -17,23 +17,23 @@ Osc4Gui::Osc4Gui(Synth& synth) {
     width_.BindParam(synth.param_osc4_width.ptr_);
     addAndMakeVisible(width_);
     label_shape_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(label_shape_);
+    ui::SetPaletteTextColor(label_shape_);
     addAndMakeVisible(label_shape_);
     shape_.BindParam(synth.param_osc4_shape.ptr_);
     addAndMakeVisible(shape_);
     n_.BindParam(synth.param_osc4_n.ptr_);
     addAndMakeVisible(n_);
     n_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(n_title_);
+    ui::SetPaletteTextColor(n_title_);
     addAndMakeVisible(n_title_);
     use_max_n_.BindParam(synth.param_osc4_use_max_n.ptr_);
     addAndMakeVisible(use_max_n_);
 }
 
 void Osc4Gui::paint(juce::Graphics& g) {
-    g.fillAll(ui::light_green_bg);
+    g.fillAll(ui::control_background);
     auto content_bound = getLocalBounds().reduced(1);
-    g.setColour(ui::green_bg);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

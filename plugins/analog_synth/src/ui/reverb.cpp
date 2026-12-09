@@ -6,7 +6,7 @@ ReverbGui::ReverbGui(Synth& synth) {
     enable_.BindParam(synth.param_reverb_enable.ptr_);
     addAndMakeVisible(enable_);
     title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     addAndMakeVisible(title_);
 
     mix_.BindParam(synth.param_reverb_mix.ptr_);
@@ -25,8 +25,8 @@ ReverbGui::ReverbGui(Synth& synth) {
 
 void ReverbGui::paint(juce::Graphics& g) {
     auto content_bound = getLocalBounds().reduced(1);
-    g.fillAll(ui::light_green_bg);
-    g.setColour(ui::green_bg);
+    g.fillAll(ui::control_background);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

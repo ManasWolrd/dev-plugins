@@ -79,11 +79,11 @@ void PzmapView::SetNumSections(int /*n*/) {
 }
 
 void PzmapView::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 
     auto b = getLocalBounds();
     b.reduce(4, 4);
-    g.setColour(ui::black_bg);
+    g.setColour(ui::chart_background);
     g.fillRect(b);
 
     auto plot = b;
@@ -98,14 +98,14 @@ void PzmapView::paint(juce::Graphics& g) {
         float const norm = (db - PzResponseLayer::kDbFloor) / (PzResponseLayer::kDbCeil - PzResponseLayer::kDbFloor);
         return pf.getBottom() - pf.getHeight() * std::clamp(norm, 0.0f, 1.0f);
     };
-    g.setColour(ui::line_fore.withAlpha(0.12f));
+    g.setColour(ui::chart_line.withAlpha(0.12f));
     g.drawLine(pf.getX(), grid_y(-30.0f), pf.getRight(), grid_y(-30.0f), 1.0f);
-    g.setColour(ui::line_fore.withAlpha(0.30f));
+    g.setColour(ui::chart_line.withAlpha(0.30f));
     g.drawLine(pf.getX(), grid_y(0.0f), pf.getRight(), grid_y(0.0f), 1.0f);
 
     // 三组轴刻度：左 dB、右模长、底部 x（归一化角频率）
     g.setFont(juce::Font{juce::FontOptions{10.0f}});
-    g.setColour(ui::inactive_bg);
+    g.setColour(ui::inactive_control);
 
     auto const ticks_left = [&](float db) {
         float const y = grid_y(db);
@@ -145,7 +145,7 @@ void PzmapView::paint(juce::Graphics& g) {
     ticks_bottom(PzEditLayer::kXMax);
 
     // x 轴名称（左下角）
-    g.setColour(ui::inactive_bg);
+    g.setColour(ui::inactive_control);
     g.drawFittedText("rad", {b.getX() + 2, plot.getBottom() + 2, 30, 12}, juce::Justification::centredLeft, 1);
 }
 
@@ -220,9 +220,9 @@ DeepPhaserAudioProcessorEditor::~DeepPhaserAudioProcessorEditor() {}
 
 //==============================================================================
 void DeepPhaserAudioProcessorEditor::paint(juce::Graphics& g) {
-    g.fillAll(ui::black_bg);
+    g.fillAll(ui::chart_background);
 
-    g.setColour(ui::green_bg);
+    g.setColour(ui::main_background);
     auto b = getLocalBounds();
     g.fillRect(b.removeFromTop(30));
     b.removeFromTop(2);

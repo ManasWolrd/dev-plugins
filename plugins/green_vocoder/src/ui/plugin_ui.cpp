@@ -17,8 +17,8 @@ PluginUi::PluginUi(AudioPluginAudioProcessor& p)
 }
 
 void PluginUi::paint(juce::Graphics& g) {
-    g.fillAll(::ui::black_bg);
-    g.setColour(::ui::green_bg);
+    g.fillAll(::ui::chart_background);
+    g.setColour(::ui::main_background);
     g.fillRect(preset_panel_.getBounds());
     g.fillRect(pre_fx_.getBounds());
     g.fillRect(vocoder_.getBounds());

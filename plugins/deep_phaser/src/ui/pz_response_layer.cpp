@@ -107,9 +107,9 @@ void PzResponseLayer::paint(juce::Graphics& g) {
     curve.lineTo(b.getRight(), b.getBottom());
     curve.lineTo(b.getX(), b.getBottom());
     curve.closeSubPath();
-    g.setColour(ui::line_fore.withAlpha(0.10f));
+    g.setColour(ui::chart_line.withAlpha(0.10f));
     g.fillPath(curve);
 
-    g.setColour(ui::line_fore);
+    g.setColour(ui::chart_line);
     g.strokePath(curve, juce::PathStrokeType(1.5f));
 }

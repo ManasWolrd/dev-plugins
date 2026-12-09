@@ -12,18 +12,18 @@ void TimeView::UpdateGui() {
 }
 
 void TimeView::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 
     // 获取图表bound
     auto b = getLocalBounds();
     b.reduce(2, 2);
     auto bf = b.toFloat();
-    g.setColour(ui::black_bg);
+    g.setColour(ui::chart_background);
     g.fillRect(b);
 
     g.reduceClipRegion(b);
     // 绘制实际使用的，如果是mouseUp后就是实际的
-    g.setColour(ui::line_fore);
+    g.setColour(ui::chart_line);
     float lasty = juce::jmap(coeff_buffer_[0], -1.0f, 1.0f, bf.getBottom(), bf.getY());
     float lastx = bf.getX();
     float const fcoeff_len = p_.params_.fir_coeff_len.Get();
@@ -46,7 +46,7 @@ void TimeView::paint(juce::Graphics& g) {
         }
 
         // 绘制自定义波形
-        g.setColour(ui::active_bg);
+        g.setColour(ui::active_control);
         lasty = juce::jmap(custom_snapshot[0], -1.0f, 1.0f, bf.getBottom(), bf.getY());
         lastx = bf.getX();
         for (int x = 0; x < b.getWidth(); ++x) {

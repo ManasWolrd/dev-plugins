@@ -4,7 +4,7 @@
 namespace analogsynth {
 Osc2Gui::Osc2Gui(Synth& synth) {
     title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     addAndMakeVisible(title_);
     detune_.BindParam(synth.param_osc2_detune.ptr_);
     addAndMakeVisible(detune_);
@@ -19,9 +19,9 @@ Osc2Gui::Osc2Gui(Synth& synth) {
 }
 
 void Osc2Gui::paint(juce::Graphics& g) {
-    g.fillAll(ui::light_green_bg);
+    g.fillAll(ui::control_background);
     auto content_bound = getLocalBounds().reduced(1);
-    g.setColour(ui::green_bg);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

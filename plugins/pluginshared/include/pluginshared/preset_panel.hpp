@@ -35,7 +35,7 @@ public:
 
             float radius = center.getDistanceFrom(bounds.getTopLeft());
 
-            juce::ColourGradient gradient(ui::light_green_bg, center.getX(), center.getY(), ui::green_bg,
+            juce::ColourGradient gradient(ui::control_background, center.getX(), center.getY(), ui::main_background,
                                           center.getX() + radius, center.getY(), true);
             g.setGradientFill(gradient);
             g.fillAll();
@@ -87,14 +87,14 @@ public:
         }
 
         void SetLabelColor(bool hover) {
-            juce::Colour color = ui::black_bg;
+            juce::Colour color = ui::text;
             if (hover) {
-                color = ui::line_fore;
+                color = ui::chart_line;
             }
 
             title_.setColour(juce::Label::ColourIds::textColourId, color);
             version_.setColour(juce::Label::ColourIds::textColourId, color);
-            simd_inst_.setColour(juce::Label::textColourId, unsupported_simd_ ? ui::warning_fore : color);
+            simd_inst_.setColour(juce::Label::textColourId, unsupported_simd_ ? ui::warning : color);
         }
 
         bool unsupported_simd_{};
@@ -109,7 +109,7 @@ public:
         configureButton(saveButton, "Save");
         configureButton(previousPresetButton, "<");
         configureButton(nextPresetButton, ">");
-        ui::SetLableBlack(preset_name_);
+        ui::SetPaletteTextColor(preset_name_);
         preset_name_.addMouseListener(this, false);
         preset_name_.setText(presetManager.getCurrentPreset(), juce::dontSendNotification);
         addAndMakeVisible(preset_name_);
@@ -208,7 +208,7 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
-        g.fillAll(ui::green_bg);
+        g.fillAll(ui::main_background);
     }
 
     std::function<void(juce::PopupMenu&)> on_menu_showup;

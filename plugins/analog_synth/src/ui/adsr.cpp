@@ -24,7 +24,7 @@ AdsrGui::AdsrGui(Synth& synth, size_t idx) {
             jassertfalse;
             break;
     }
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     title_.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(title_);
     addAndMakeVisible(attack_);
@@ -36,8 +36,8 @@ AdsrGui::AdsrGui(Synth& synth, size_t idx) {
 
 void AdsrGui::paint(juce::Graphics& g) {
     auto content_bound = getLocalBounds().reduced(1);
-    g.fillAll(ui::light_green_bg);
-    g.setColour(ui::green_bg);
+    g.fillAll(ui::control_background);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

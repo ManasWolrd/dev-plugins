@@ -29,21 +29,21 @@ LfoGui::LfoGui(Synth& synth, size_t idx) {
             jassertfalse;
     }
     title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     addAndMakeVisible(title_);
     addAndMakeVisible(freq_);
     addAndMakeVisible(shape_);
     addAndMakeVisible(retrigger_);
     addAndMakeVisible(phase_);
     phase_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(phase_title_);
+    ui::SetPaletteTextColor(phase_title_);
     addAndMakeVisible(phase_title_);
 }
 
 void LfoGui::paint(juce::Graphics& g) {
     auto content_bound = getLocalBounds().reduced(1);
-    g.fillAll(ui::light_green_bg);
-    g.setColour(ui::green_bg);
+    g.fillAll(ui::control_background);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

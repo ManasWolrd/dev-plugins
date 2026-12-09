@@ -45,7 +45,7 @@ public:
     ~PluginEditorBase() override = default;
 
     void paint(juce::Graphics& g) override {
-        g.fillAll(ui::green_bg);
+        g.fillAll(ui::main_background);
     }
 
     void resized() override {

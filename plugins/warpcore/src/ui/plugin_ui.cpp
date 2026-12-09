@@ -36,7 +36,7 @@ PluginUi::PluginUi(EmptyAudioProcessor& p)
     pitch_affect_.BindParam(apvt, "pitch_affect");
     pitch_affect_.setTooltip("How the formant is changed");
     addAndMakeVisible(pitch_affect_);
-    ui::SetLableBlack(pitch_affect_label);
+    ui::SetPaletteTextColor(pitch_affect_label);
     addAndMakeVisible(pitch_affect_label);
 
     fill_gap_.BindParam(apvt, "fill_gap");
@@ -46,7 +46,7 @@ PluginUi::PluginUi(EmptyAudioProcessor& p)
     freq_mode_.BindParam(apvt, "freq_mode");
     freq_mode_.setTooltip("Set the frequency distribution.\n*voice mode is best for making robotic sounds.\n*music mode is best for making negative harmony sounds");
     addAndMakeVisible(freq_mode_);
-    ui::SetLableBlack(freq_label_);
+    ui::SetPaletteTextColor(freq_label_);
     addAndMakeVisible(freq_label_);
 
     setSize(480, 160);

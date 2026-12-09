@@ -17,7 +17,7 @@ ResonatorBarGUI::ResonatorBarGUI(ResonatorAudioProcessor& p, size_t idx)
 
     pitch_.BindParam(apvts, juce::String{"pitch"} + juce::String{idx});
     addAndMakeVisible(pitch_);
-    ui::SetLableBlack(midi_pitch_);
+    ui::SetPaletteTextColor(midi_pitch_);
     midi_pitch_.setJustificationType(juce::Justification::centred);
     addChildComponent(midi_pitch_);
 
@@ -103,7 +103,7 @@ void ResonatorBarGUI::resized() {
 }
 
 void ResonatorBarGUI::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 }
 
 void ResonatorBarGUI::SetMidiDrive(bool midi_drive) {

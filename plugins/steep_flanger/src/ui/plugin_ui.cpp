@@ -104,8 +104,8 @@ PluginUi::~PluginUi() {
 
 //==============================================================================
 void PluginUi::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
-    g.setColour(ui::light_green_bg);
+    g.fillAll(ui::main_background);
+    g.setColour(ui::control_background);
     g.drawRect(lfo_bound_);
     g.drawRect(fir_bound_);
     g.drawRect(feedback_bound_);

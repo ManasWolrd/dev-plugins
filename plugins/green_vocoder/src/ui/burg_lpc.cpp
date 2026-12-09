@@ -12,7 +12,7 @@ BurgLPC::BurgLPC(AudioPluginAudioProcessor& processor)
     order_.BindParam(processor.params_.lpc_order.ptr_);
     addAndMakeVisible(order_);
     order_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(order_title_);
+    ::ui::SetPaletteTextColor(order_title_);
     addAndMakeVisible(order_title_);
     attack_.BindParam(processor.params_.lpc_gain_attack.ptr_);
     addAndMakeVisible(attack_);

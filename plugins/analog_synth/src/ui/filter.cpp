@@ -4,7 +4,7 @@
 namespace analogsynth {
 FilterGui::FilterGui(Synth& synth) {
     title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     addAndMakeVisible(title_);
     type_.BindParam(synth.filter_.param_type.ptr_);
     type_.onChange = [this] {OnFilterTypeChanged();};
@@ -31,8 +31,8 @@ FilterGui::FilterGui(Synth& synth) {
 
 void FilterGui::paint(juce::Graphics& g) {
     auto content_bound = getLocalBounds().reduced(1);
-    g.fillAll(ui::light_green_bg);
-    g.setColour(ui::green_bg);
+    g.fillAll(ui::control_background);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

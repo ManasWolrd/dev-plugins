@@ -6,13 +6,13 @@ Tracking::Tracking(AudioPluginAudioProcessor& p) {
     fmin_.BindParam(p.params_.track_low.ptr_);
     addAndMakeVisible(fmin_);
     fmin_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(fmin_title_);
+    ::ui::SetPaletteTextColor(fmin_title_);
     addAndMakeVisible(fmin_title_);
 
     fmax_.BindParam(p.params_.track_high.ptr_);
     addAndMakeVisible(fmax_);
     fmax_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(fmax_title_);
+    ::ui::SetPaletteTextColor(fmax_title_);
     addAndMakeVisible(fmax_title_);
 
     pitch_.BindParam(p.params_.track_pitch.ptr_);
@@ -27,13 +27,13 @@ Tracking::Tracking(AudioPluginAudioProcessor& p) {
     noise_.BindParam(p.params_.track_noise.ptr_);
     addAndMakeVisible(noise_);
     noise_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(noise_title_);
+    ::ui::SetPaletteTextColor(noise_title_);
     addAndMakeVisible(noise_title_);
 
     glide_.BindParam(p.params_.track_glide.ptr_);
     addAndMakeVisible(glide_);
     glide_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(glide_title_);
+    ::ui::SetPaletteTextColor(glide_title_);
     addAndMakeVisible(glide_title_);
 
     addAndMakeVisible(title_);

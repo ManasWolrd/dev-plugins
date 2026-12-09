@@ -142,16 +142,16 @@ void PzEditLayer::paint(juce::Graphics& g) {
         region.lineTo(ToScreen(kXMax, 0.0f));
         region.lineTo(ToScreen(kXMin, 0.0f));
         region.closeSubPath();
-        g.setColour(ui::warning_fore.withAlpha(0.13f));
+        g.setColour(ui::warning.withAlpha(0.13f));
         g.fillPath(region);
-        g.setColour(ui::warning_fore.withAlpha(0.40f));
+        g.setColour(ui::warning.withAlpha(0.40f));
         g.strokePath(boundary, juce::PathStrokeType(1.0f));
     }
 
     // 单位圆参考线（|z| = 1 水平虚线，位于 y 轴顶端）
     auto const line_y = ToScreen(0.0f, 1.0f).getY();
     float const dashes[] = {6.0f, 4.0f};
-    g.setColour(ui::white_fore.withAlpha(0.35f));
+    g.setColour(ui::light_foreground.withAlpha(0.35f));
     g.drawDashedLine(juce::Line<float>{b.getX(), line_y, b.getRight(), line_y},
                      dashes, 2, 0.0f, 1.0f);
 
@@ -169,7 +169,7 @@ void PzEditLayer::paint(juce::Graphics& g) {
     for (size_t i = 0; i < global::kMaxSections; ++i) {
         auto const p = ToScreen(zeros_[i].x, zeros_[i].r);
         bool const section_disabled = global::IsPoleDisabled(poles_[i]);
-        auto const col = ui::white_fore.withAlpha(section_disabled ? 0.25f : 1.0f);
+        auto const col = ui::light_foreground.withAlpha(section_disabled ? 0.25f : 1.0f);
         g.setColour(col);
         g.drawEllipse(p.x - kMarkerR, p.y - kMarkerR, kMarkerR * 2.0f, kMarkerR * 2.0f, 1.5f);
         draw_number(p, col, i);
@@ -178,16 +178,16 @@ void PzEditLayer::paint(juce::Graphics& g) {
     for (size_t i = 0; i < global::kMaxSections; ++i) {
         auto const p = ToScreen(poles_[i].x, poles_[i].r);
         if (global::IsPoleDisabled(poles_[i])) {
-            g.setColour(ui::warning_fore.withAlpha(0.28f));
+            g.setColour(ui::warning.withAlpha(0.28f));
             g.fillEllipse(p.x - kMarkerR, p.y - kMarkerR, kMarkerR * 2.0f, kMarkerR * 2.0f);
-            g.setColour(ui::warning_fore);
+            g.setColour(ui::warning);
             g.drawEllipse(p.x - kMarkerR, p.y - kMarkerR, kMarkerR * 2.0f, kMarkerR * 2.0f, 2.0f);
-            draw_number(p, ui::white_fore, i);
+            draw_number(p, ui::light_foreground, i);
         }
         else {
-            g.setColour(ui::active_bg);
+            g.setColour(ui::active_control);
             g.fillEllipse(p.x - kMarkerR, p.y - kMarkerR, kMarkerR * 2.0f, kMarkerR * 2.0f);
-            draw_number(p, ui::black_bg, i);
+            draw_number(p, ui::text, i);
         }
     }
 }

@@ -13,7 +13,7 @@ BarGui::BarGui(ResonatorAudioProcessor& p) {
 }
 
 void BarGui::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 }
 
 void BarGui::resized() {

@@ -50,7 +50,7 @@ DispersiveDelayAudioProcessorEditor::DispersiveDelayAudioProcessorEditor (Disper
         TryUpdateGroupDelay();
     };
 
-    ui::SetLableBlack(res_label_);
+    ui::SetPaletteTextColor(res_label_);
     res_label_.setText("resolution", juce::dontSendNotification);
     reslution_.addItemList(p.resolution_->choices, 1);
     resolution_attachment_ = std::make_unique<juce::ComboBoxParameterAttachment>(*p.resolution_, reslution_);
@@ -81,7 +81,7 @@ DispersiveDelayAudioProcessorEditor::DispersiveDelayAudioProcessorEditor (Disper
     addAndMakeVisible(flat_);
     addAndMakeVisible(min_bw_);
     addAndMakeVisible(curve_);
-    ui::SetLableBlack(num_filter_label_);
+    ui::SetPaletteTextColor(num_filter_label_);
     addAndMakeVisible(num_filter_label_);
     addAndMakeVisible(x_axis_);
     addAndMakeVisible(reslution_);
@@ -110,7 +110,7 @@ DispersiveDelayAudioProcessorEditor::~DispersiveDelayAudioProcessorEditor() {
 
 //==============================================================================
 void DispersiveDelayAudioProcessorEditor::paint (juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 }
 
 void DispersiveDelayAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
@@ -136,7 +136,7 @@ void DispersiveDelayAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
             }
         }
 
-        g.setColour(ui::line_fore);
+        g.setColour(ui::chart_line);
         g.strokePath(p, juce::PathStrokeType(1.0f));
     }
     {
@@ -145,7 +145,7 @@ void DispersiveDelayAudioProcessorEditor::paintOverChildren(juce::Graphics& g)
         auto end = p_.f_end_->get();
         auto x_begin = b.getX() + b.getWidth() * begin;
         auto x_end = b.getX() + b.getWidth() * end;
-        g.setColour(ui::marker_fore);
+        g.setColour(ui::range_markers);
         g.drawVerticalLine(x_begin, b.getY(), b.getBottom());
         g.drawVerticalLine(x_end, b.getY(), b.getBottom());
     }

@@ -26,7 +26,7 @@ ResonatorAudioProcessorEditor::~ResonatorAudioProcessorEditor() {
 
 //==============================================================================
 void ResonatorAudioProcessorEditor::paint (juce::Graphics& g) {
-    g.fillAll(ui::black_bg);
+    g.fillAll(ui::chart_background);
 }
 
 void ResonatorAudioProcessorEditor::resized() {

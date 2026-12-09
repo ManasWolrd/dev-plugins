@@ -6,21 +6,21 @@
 #include "time_view.hpp"
 
 void SpectralView::paint(juce::Graphics& g) {
-    g.fillAll(ui::green_bg);
+    g.fillAll(ui::main_background);
 
     // 获取图表bound
     auto b = getLocalBounds();
     b.reduce(2, 8);
     auto text_bound = b.removeFromLeft(24).toFloat();
     auto bf = b.toFloat();
-    g.setColour(ui::black_bg);
+    g.setColour(ui::chart_background);
     g.fillRect(b);
 
     // 绘制频谱音量数字
     float const fcoeff_len = time_.p_.params_.fir_coeff_len.Get();
     constexpr int kNumLines = static_cast<int>((kDbCeil - kDbFloor) / kDbStep) + 1;
     float const centerx = text_bound.getCentreX();
-    g.setColour(ui::white_fore);
+    g.setColour(ui::light_foreground);
     g.setFont(juce::Font{juce::FontOptions{}.withHeight(12)});
     for (int i = 0; i < kNumLines; ++i) {
         float const centery =
@@ -37,7 +37,7 @@ void SpectralView::paint(juce::Graphics& g) {
     }
 
     // 绘制超采样频谱
-    g.setColour(ui::line_fore);
+    g.setColour(ui::chart_line);
     float lasty = juce::jmap(gains_[0], bf.getBottom(), bf.getY());
     float lastx = bf.getX();
     for (int x = 0; x < b.getWidth(); ++x) {
@@ -61,7 +61,7 @@ void SpectralView::paint(juce::Graphics& g) {
                         custom_spectral_snapshot.begin());
         }
 
-        g.setColour(ui::active_bg);
+        g.setColour(ui::active_control);
         lasty = juce::jmap(custom_spectral_snapshot[0], bf.getBottom(), bf.getY());
         lastx = bf.getX();
         for (int x = 0; x < b.getWidth(); ++x) {
@@ -201,7 +201,7 @@ void SpectralView::DrawIir(juce::Graphics& g) {
     float const g_mul = std::pow(10.0f, ripple_db * 0.05f * 0.5f);
     int const order = std::max(1, nfilter_ * 2);
 
-    g.setColour(ui::line_fore);
+    g.setColour(ui::chart_line);
 
     float lastx = bf.getX();
     float lasty = bf.getBottom();

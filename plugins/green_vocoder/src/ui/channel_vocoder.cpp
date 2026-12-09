@@ -12,17 +12,17 @@ ChannelVocoder::ChannelVocoder(AudioPluginAudioProcessor& p)
     nbands_.BindParam(p.params_.cv_nbands.ptr_);
     addAndMakeVisible(nbands_);
     nbands_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(nbands_title_);
+    ::ui::SetPaletteTextColor(nbands_title_);
     addAndMakeVisible(nbands_title_);
     freq_begin_.BindParam(p.params_.cv_freq_begin.ptr_);
     addAndMakeVisible(freq_begin_);
     freq_begin_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(freq_begin_title_);
+    ::ui::SetPaletteTextColor(freq_begin_title_);
     addAndMakeVisible(freq_begin_title_);
     freq_end_.BindParam(p.params_.cv_freq_end.ptr_);
     addAndMakeVisible(freq_end_);
     freq_end_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(freq_end_title_);
+    ::ui::SetPaletteTextColor(freq_end_title_);
     addAndMakeVisible(freq_end_title_);
     scale_.BindParam(p.params_.cv_scale.ptr_);
     addAndMakeVisible(scale_);
@@ -34,12 +34,12 @@ ChannelVocoder::ChannelVocoder(AudioPluginAudioProcessor& p)
     addAndMakeVisible(filter_bank_);
     gate_.BindParam(p.params_.cv_gate.ptr_);
     addAndMakeVisible(gate_);
-    ::ui::SetLableBlack(label_filter_bank_);
+    ::ui::SetPaletteTextColor(label_filter_bank_);
     addAndMakeVisible(label_filter_bank_);
     ripple_.BindParam(p.params_.cv_ripple.ptr_);
     addAndMakeVisible(ripple_);
     ripple_title_.setJustificationType(juce::Justification::centredLeft);
-    ::ui::SetLableBlack(ripple_title_);
+    ::ui::SetPaletteTextColor(ripple_title_);
     addAndMakeVisible(ripple_title_);
 }
 

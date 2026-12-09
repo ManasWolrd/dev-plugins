@@ -102,7 +102,7 @@ private:
             }
             rows_.front().setToggleState(true, juce::dontSendNotification);
             selector_.addChangeListener(this);
-            setSize(556, 476);
+            setSize(556, 501);
         }
 
         ~Content() override {

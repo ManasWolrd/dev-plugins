@@ -3,6 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <array>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace ui {
@@ -10,24 +11,22 @@ namespace ui {
 struct ColorPreset {
     juce::String name;
 
-    // live9 风格核心色
-    juce::Colour green_bg;       // #99a196 主背景
-    juce::Colour light_green_bg; // #c1cac2 下拉框/滑块背景
-    juce::Colour black_bg;       // #161820 图表黑色背景/文字
-    juce::Colour line_fore;      // #d64800 图表线
-    juce::Colour dial_fore;      // #cc5100 旋钮
-    juce::Colour active_bg;      // #c6cd00 开关开/选中
-    juce::Colour inactive_bg;    // #778592 开关关/未选中
-    juce::Colour orange_fore;    // #f5b126 滑块前景
-
-    // 语义色（散落硬编码归一化）
-    juce::Colour white_fore;     // 深色背景上的文字/图形
-    juce::Colour curve_bg;       // 曲线编辑器背景
-    juce::Colour curve_fore;     // 曲线主描边
-    juce::Colour curve_fore_alt; // 曲线内描边
-    juce::Colour grid_fore;      // 网格/刻度线
-    juce::Colour marker_fore;    // 范围标记线
-    juce::Colour warning_fore;   // 警告色
+    juce::Colour main_background;
+    juce::Colour control_background;
+    juce::Colour chart_background;
+    juce::Colour text;
+    juce::Colour chart_line;
+    juce::Colour dial;
+    juce::Colour active_control;
+    juce::Colour inactive_control;
+    juce::Colour slider_fill;
+    juce::Colour light_foreground;
+    juce::Colour curve_background;
+    juce::Colour curve_line;
+    juce::Colour alternate_curve_line;
+    juce::Colour grid;
+    juce::Colour range_markers;
+    juce::Colour warning;
 };
 
 namespace detail {
@@ -35,21 +34,22 @@ inline const ColorPreset& MakeDefaultPreset() {
     static const ColorPreset preset = [] {
         ColorPreset p;
         p.name = "default";
-        p.green_bg = {153, 161, 150};
-        p.light_green_bg = {193, 202, 194};
-        p.black_bg = {22, 27, 32};
-        p.line_fore = {214, 72, 0};
-        p.dial_fore = {204, 81, 0};
-        p.active_bg = {198, 205, 0};
-        p.inactive_bg = {119, 133, 146};
-        p.orange_fore = {0xf5, 0xb1, 0x26};
-        p.white_fore = juce::Colours::white;
-        p.curve_bg = juce::Colours::darkgrey;
-        p.curve_fore = juce::Colours::darkgreen;
-        p.curve_fore_alt = juce::Colours::lightgreen;
-        p.grid_fore = juce::Colours::grey;
-        p.marker_fore = juce::Colours::lightblue;
-        p.warning_fore = juce::Colours::red;
+        p.main_background = {153, 161, 150};
+        p.control_background = {193, 202, 194};
+        p.chart_background = {22, 27, 32};
+        p.text = p.chart_background;
+        p.chart_line = {214, 72, 0};
+        p.dial = {204, 81, 0};
+        p.active_control = {198, 205, 0};
+        p.inactive_control = {119, 133, 146};
+        p.slider_fill = {0xf5, 0xb1, 0x26};
+        p.light_foreground = juce::Colours::white;
+        p.curve_background = juce::Colours::darkgrey;
+        p.curve_line = juce::Colours::darkgreen;
+        p.alternate_curve_line = juce::Colours::lightgreen;
+        p.grid = juce::Colours::grey;
+        p.range_markers = juce::Colours::lightblue;
+        p.warning = juce::Colours::red;
         return p;
     }();
     return preset;
@@ -59,21 +59,22 @@ inline const ColorPreset& MakeLive10Preset() {
     static const ColorPreset preset = [] {
         ColorPreset p;
         p.name = "Live10";
-        p.green_bg = {168, 168, 168};
-        p.light_green_bg = {229, 229, 229};
-        p.black_bg = {13, 13, 13};
-        p.line_fore = {3, 181, 194};
-        p.dial_fore = {0, 238, 255};
-        p.active_bg = {255, 185, 1};
-        p.inactive_bg = {214, 214, 214};
-        p.orange_fore = {0, 202, 219};
-        p.white_fore = {255, 255, 255};
-        p.curve_bg = {13, 13, 13};
-        p.curve_fore = {3, 181, 194};
-        p.curve_fore_alt = {3, 181, 194};
-        p.grid_fore = {52, 52, 52};
-        p.marker_fore = {52, 52, 52};
-        p.warning_fore = {255, 0, 0};
+        p.main_background = {168, 168, 168};
+        p.control_background = {229, 229, 229};
+        p.chart_background = {13, 13, 13};
+        p.text = p.chart_background;
+        p.chart_line = {3, 181, 194};
+        p.dial = {0, 238, 255};
+        p.active_control = {255, 185, 1};
+        p.inactive_control = {214, 214, 214};
+        p.slider_fill = {0, 202, 219};
+        p.light_foreground = {255, 255, 255};
+        p.curve_background = {13, 13, 13};
+        p.curve_line = {3, 181, 194};
+        p.alternate_curve_line = {3, 181, 194};
+        p.grid = {52, 52, 52};
+        p.range_markers = {52, 52, 52};
+        p.warning = {255, 0, 0};
         return p;
     }();
     return preset;
@@ -83,71 +84,76 @@ inline const ColorPreset& MakeLive9Preset() {
     static const ColorPreset preset = [] {
         ColorPreset p;
         p.name = "Live9";
-        p.green_bg = {141, 141, 141};
-        p.light_green_bg = {191, 192, 192};
-        p.black_bg = {24, 30, 34};
-        p.line_fore = {247, 107, 2};
-        p.dial_fore = {225, 100, 17};
-        p.active_bg = {255, 207, 7};
-        p.inactive_bg = {153, 153, 153};
-        p.orange_fore = {224, 125, 57};
-        p.white_fore = {255, 255, 255};
-        p.curve_bg = {13, 13, 13};
-        p.curve_fore = {3, 181, 194};
-        p.curve_fore_alt = {3, 181, 194};
-        p.grid_fore = {52, 52, 52};
-        p.marker_fore = {52, 52, 52};
-        p.warning_fore = {255, 0, 0};
+        p.main_background = {141, 141, 141};
+        p.control_background = {191, 192, 192};
+        p.chart_background = {24, 30, 34};
+        p.text = p.chart_background;
+        p.chart_line = {247, 107, 2};
+        p.dial = {225, 100, 17};
+        p.active_control = {255, 207, 7};
+        p.inactive_control = {153, 153, 153};
+        p.slider_fill = {224, 125, 57};
+        p.light_foreground = {255, 255, 255};
+        p.curve_background = {13, 13, 13};
+        p.curve_line = {3, 181, 194};
+        p.alternate_curve_line = {3, 181, 194};
+        p.grid = {52, 52, 52};
+        p.range_markers = {52, 52, 52};
+        p.warning = {255, 0, 0};
         return p;
     }();
     return preset;
 }
 } // namespace detail
 
-// ---------------------------------------------------------------------------
-// 运行时色板
-// ---------------------------------------------------------------------------
-inline juce::Colour green_bg = detail::MakeDefaultPreset().green_bg;
-inline juce::Colour light_green_bg = detail::MakeDefaultPreset().light_green_bg;
-inline juce::Colour black_bg = detail::MakeDefaultPreset().black_bg;
-inline juce::Colour line_fore = detail::MakeDefaultPreset().line_fore;
-inline juce::Colour dial_fore = detail::MakeDefaultPreset().dial_fore;
-inline juce::Colour active_bg = detail::MakeDefaultPreset().active_bg;
-inline juce::Colour inactive_bg = detail::MakeDefaultPreset().inactive_bg;
-inline juce::Colour orange_fore = detail::MakeDefaultPreset().orange_fore;
-inline juce::Colour white_fore = detail::MakeDefaultPreset().white_fore;
-inline juce::Colour curve_bg = detail::MakeDefaultPreset().curve_bg;
-inline juce::Colour curve_fore = detail::MakeDefaultPreset().curve_fore;
-inline juce::Colour curve_fore_alt = detail::MakeDefaultPreset().curve_fore_alt;
-inline juce::Colour grid_fore = detail::MakeDefaultPreset().grid_fore;
-inline juce::Colour marker_fore = detail::MakeDefaultPreset().marker_fore;
-inline juce::Colour warning_fore = detail::MakeDefaultPreset().warning_fore;
+inline juce::Colour main_background = detail::MakeDefaultPreset().main_background;
+inline juce::Colour control_background = detail::MakeDefaultPreset().control_background;
+inline juce::Colour chart_background = detail::MakeDefaultPreset().chart_background;
+inline juce::Colour text = detail::MakeDefaultPreset().text;
+inline juce::Colour chart_line = detail::MakeDefaultPreset().chart_line;
+inline juce::Colour dial = detail::MakeDefaultPreset().dial;
+inline juce::Colour active_control = detail::MakeDefaultPreset().active_control;
+inline juce::Colour inactive_control = detail::MakeDefaultPreset().inactive_control;
+inline juce::Colour slider_fill = detail::MakeDefaultPreset().slider_fill;
+inline juce::Colour light_foreground = detail::MakeDefaultPreset().light_foreground;
+inline juce::Colour curve_background = detail::MakeDefaultPreset().curve_background;
+inline juce::Colour curve_line = detail::MakeDefaultPreset().curve_line;
+inline juce::Colour alternate_curve_line = detail::MakeDefaultPreset().alternate_curve_line;
+inline juce::Colour grid = detail::MakeDefaultPreset().grid;
+inline juce::Colour range_markers = detail::MakeDefaultPreset().range_markers;
+inline juce::Colour warning = detail::MakeDefaultPreset().warning;
 
 class ColorPresetManager {
+    static constexpr const char* kLegacyChartBackground = "black_bg";
+    static constexpr const char* kCombinedChartAndText = "Chart background / text";
+
 public:
     struct ColorField {
-        const char* key;
+        const char* legacy_key;
         const char* label;
         juce::Colour ColorPreset::* member;
         juce::Colour* current;
+        const char* previous_label;
     };
 
-    inline static constexpr std::array<ColorField, 15> kColorFields{{
-        {"green_bg", "Main background", &ColorPreset::green_bg, &ui::green_bg},
-        {"light_green_bg", "Control background", &ColorPreset::light_green_bg, &ui::light_green_bg},
-        {"black_bg", "Chart background / text", &ColorPreset::black_bg, &ui::black_bg},
-        {"line_fore", "Chart line", &ColorPreset::line_fore, &ui::line_fore},
-        {"dial_fore", "Dial", &ColorPreset::dial_fore, &ui::dial_fore},
-        {"active_bg", "Active control", &ColorPreset::active_bg, &ui::active_bg},
-        {"inactive_bg", "Inactive control", &ColorPreset::inactive_bg, &ui::inactive_bg},
-        {"orange_fore", "Slider fill", &ColorPreset::orange_fore, &ui::orange_fore},
-        {"white_fore", "Light foreground", &ColorPreset::white_fore, &ui::white_fore},
-        {"curve_bg", "Curve background", &ColorPreset::curve_bg, &ui::curve_bg},
-        {"curve_fore", "Curve line", &ColorPreset::curve_fore, &ui::curve_fore},
-        {"curve_fore_alt", "Alternate curve line", &ColorPreset::curve_fore_alt, &ui::curve_fore_alt},
-        {"grid_fore", "Grid", &ColorPreset::grid_fore, &ui::grid_fore},
-        {"marker_fore", "Range markers", &ColorPreset::marker_fore, &ui::marker_fore},
-        {"warning_fore", "Warning", &ColorPreset::warning_fore, &ui::warning_fore},
+    inline static constexpr std::array<ColorField, 16> kColorFields{{
+        {"green_bg", "Main background", &ColorPreset::main_background, &ui::main_background, nullptr},
+        {"light_green_bg", "Control background", &ColorPreset::control_background, &ui::control_background, nullptr},
+        {kLegacyChartBackground, "Chart background", &ColorPreset::chart_background, &ui::chart_background,
+         kCombinedChartAndText},
+        {kLegacyChartBackground, "Text", &ColorPreset::text, &ui::text, kCombinedChartAndText},
+        {"line_fore", "Chart line", &ColorPreset::chart_line, &ui::chart_line, nullptr},
+        {"dial_fore", "Dial", &ColorPreset::dial, &ui::dial, nullptr},
+        {"active_bg", "Active control", &ColorPreset::active_control, &ui::active_control, nullptr},
+        {"inactive_bg", "Inactive control", &ColorPreset::inactive_control, &ui::inactive_control, nullptr},
+        {"orange_fore", "Slider fill", &ColorPreset::slider_fill, &ui::slider_fill, nullptr},
+        {"white_fore", "Light foreground", &ColorPreset::light_foreground, &ui::light_foreground, nullptr},
+        {"curve_bg", "Curve background", &ColorPreset::curve_background, &ui::curve_background, nullptr},
+        {"curve_fore", "Curve line", &ColorPreset::curve_line, &ui::curve_line, nullptr},
+        {"curve_fore_alt", "Alternate curve line", &ColorPreset::alternate_curve_line, &ui::alternate_curve_line, nullptr},
+        {"grid_fore", "Grid", &ColorPreset::grid, &ui::grid, nullptr},
+        {"marker_fore", "Range markers", &ColorPreset::range_markers, &ui::range_markers, nullptr},
+        {"warning_fore", "Warning", &ColorPreset::warning, &ui::warning, nullptr},
     }};
 
     inline static const juce::String kDefaultPresetName = "default";
@@ -185,10 +191,18 @@ public:
     }
 
     static bool SavePresetToConfig(const ColorPreset& preset) {
+        const juce::InterProcessLock::ScopedLockType lock(GetConfigLock());
+        if (!lock.isLocked()) {
+            return false;
+        }
         auto file = MakeConfigFile();
         auto& props = file->getAllProperties();
         for (const auto& field : kColorFields) {
-            props.set(field.key, (preset.*(field.member)).toString().paddedLeft('0', 8));
+            props.set(field.label, EncodeColor(preset.*(field.member)));
+            props.remove(field.legacy_key);
+            if (field.previous_label != nullptr) {
+                props.remove(field.previous_label);
+            }
         }
         props.remove("activePreset");
         file->setNeedsToBeSaved(true);
@@ -203,10 +217,9 @@ public:
         if (!preview_active_) {
             ApplyPreset(GetPreset(kDefaultPresetName));
 
+            const juce::InterProcessLock::ScopedLockType lock(GetConfigLock());
             auto file = MakeConfigFile();
-            for (const auto& field : kColorFields) {
-                ApplyOverride(*file, field);
-            }
+            LoadColorOverrides(*file, lock.isLocked());
         }
         return processor;
     }
@@ -223,14 +236,62 @@ private:
         return presets;
     }
 
-    static void ApplyOverride(const juce::PropertiesFile& file, const ColorField& field) {
-        auto hex = file.getValue(field.key).trim();
+    static juce::String EncodeColor(juce::Colour color) {
+        return color.toString().paddedLeft('0', 8);
+    }
+
+    static std::optional<juce::Colour> ParseColor(juce::String hex) {
+        hex = hex.trim();
         if (hex.startsWithChar('#')) {
             hex = hex.substring(1);
         }
         if ((hex.length() == 6 || hex.length() == 8) && hex.containsOnly("0123456789abcdefABCDEF")) {
-            *field.current = juce::Colour::fromString(hex);
+            return juce::Colour::fromString(hex);
         }
+        return std::nullopt;
+    }
+
+    static void LoadColorOverrides(juce::PropertiesFile& file, bool can_migrate) {
+        auto& props = file.getAllProperties();
+        juce::StringArray migrated_keys;
+        for (const auto& field : kColorFields) {
+            const bool has_legacy_key = props.containsKey(field.legacy_key);
+            const bool has_previous_label = field.previous_label != nullptr && props.containsKey(field.previous_label);
+            auto color = ParseColor(props[field.label]);
+            if (!color) {
+                if (has_previous_label) {
+                    color = ParseColor(props[field.previous_label]);
+                }
+                if (!color && has_legacy_key) {
+                    color = ParseColor(props[field.legacy_key]);
+                }
+                if (color && can_migrate) {
+                    props.set(field.label, EncodeColor(*color));
+                }
+            }
+            if (color) {
+                *field.current = *color;
+                if (can_migrate && has_legacy_key) {
+                    migrated_keys.addIfNotAlreadyThere(field.legacy_key);
+                }
+                if (can_migrate && has_previous_label) {
+                    migrated_keys.addIfNotAlreadyThere(field.previous_label);
+                }
+            }
+        }
+        if (!migrated_keys.isEmpty()) {
+            // Both split colors must read their shared legacy keys before either key is removed.
+            for (const auto& key : migrated_keys) {
+                props.remove(juce::StringRef{key});
+            }
+            file.setNeedsToBeSaved(true);
+            file.saveIfNeeded();
+        }
+    }
+
+    static juce::InterProcessLock& GetConfigLock() {
+        static juce::InterProcessLock lock(JucePlugin_Manufacturer " color settings");
+        return lock;
     }
 
     /** 厂商级共享配置：所有插件读到同一份文件；临时创建，用完即毁 */

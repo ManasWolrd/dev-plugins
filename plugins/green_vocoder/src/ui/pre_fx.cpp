@@ -12,11 +12,11 @@ PreFx::PreFx(AudioPluginAudioProcessor& p) {
     addAndMakeVisible(pitch_ch_);
 
     swap_title_.setJustificationType(juce::Justification::left);
-    ::ui::SetLableBlack(swap_title_);
+    ::ui::SetPaletteTextColor(swap_title_);
     addAndMakeVisible(swap_title_);
 
     pitch_title_.setJustificationType(juce::Justification::left);
-    ::ui::SetLableBlack(pitch_title_);
+    ::ui::SetPaletteTextColor(pitch_title_);
     addAndMakeVisible(pitch_title_);
 }
 

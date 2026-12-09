@@ -3,7 +3,7 @@
 
 namespace analogsynth {
 Osc3Gui::Osc3Gui(Synth& synth) {
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     title_.setJustificationType(juce::Justification::centredLeft);
     addAndMakeVisible(title_);
     detune_.BindParam(synth.param_osc3_detune.ptr_);
@@ -17,12 +17,12 @@ Osc3Gui::Osc3Gui(Synth& synth) {
     unison_.BindParam(synth.param_osc3_unison.ptr_);
     addAndMakeVisible(unison_);
     unison_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(unison_title_);
+    ui::SetPaletteTextColor(unison_title_);
     addAndMakeVisible(unison_title_);
     unison_detune_.BindParam(synth.param_osc3_unison_detune.ptr_);
     addAndMakeVisible(unison_detune_);
     unison_detune_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(unison_detune_title_);
+    ui::SetPaletteTextColor(unison_detune_title_);
     addAndMakeVisible(unison_detune_title_);
     unison_type_.BindParam(synth.param_osc3_uniso_type.ptr_);
     addAndMakeVisible(unison_type_);
@@ -31,19 +31,19 @@ Osc3Gui::Osc3Gui(Synth& synth) {
     phase_.BindParam(synth.param_osc3_phase.ptr_);
     addAndMakeVisible(phase_);
     phase_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(phase_title_);
+    ui::SetPaletteTextColor(phase_title_);
     addAndMakeVisible(phase_title_);
     random_.BindParam(synth.param_osc3_phase_random.ptr_);
     addAndMakeVisible(random_);
     random_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(random_title_);
+    ui::SetPaletteTextColor(random_title_);
     addAndMakeVisible(random_title_);
 }
 
 void Osc3Gui::paint(juce::Graphics& g) {
-    g.fillAll(ui::light_green_bg);
+    g.fillAll(ui::control_background);
     auto content_bound = getLocalBounds().reduced(1);
-    g.setColour(ui::green_bg);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 

@@ -185,7 +185,7 @@ int ModulationMatrixLayout::getNumRows() {
 void ModulationMatrixLayout::paintRowBackground(juce::Graphics& g, int rowNumber, int width, int height, bool rowIsSelected) {
     juce::ignoreUnused(rowNumber, width, height);
     if (rowIsSelected) {
-        g.setColour(ui::active_bg);
+        g.setColour(ui::active_control);
         g.drawRect(g.getClipBounds());
     }
 }
@@ -200,7 +200,7 @@ void ModulationMatrixLayout::paintCell(juce::Graphics& g, int rowNumber, int col
     }
 
     // 一个预备位置
-    g.setColour(ui::white_fore);
+    g.setColour(ui::light_foreground);
     if (rowNumber == static_cast<int>(local_modulations_.size())) {
         if (columnId == 1) {
             g.drawText(pending_modulator_name_.isEmpty() ? "---" : pending_modulator_name_, 2, 0, width - 4, height, juce::Justification::centredLeft, true);

@@ -9,14 +9,14 @@ namespace ui {
 
 inline const juce::Identifier kPaletteTextColor{"paletteTextColor"};
 
-inline void SetLableBlack(juce::Label& label) {
+inline void SetPaletteTextColor(juce::Label& label) {
     label.getProperties().set(kPaletteTextColor, true);
-    label.setColour(juce::Label::textColourId, black_bg);
+    label.setColour(juce::Label::textColourId, ui::text);
 }
 
 inline void RefreshPaletteText(juce::Component& component) {
     if (component.getProperties().contains(kPaletteTextColor)) {
-        component.setColour(juce::Label::textColourId, black_bg);
+        component.setColour(juce::Label::textColourId, ui::text);
     }
     for (auto* child : component.getChildren()) {
         RefreshPaletteText(*child);
@@ -42,13 +42,13 @@ public:
         // Draw path of the slider backgound (in darker background colour)
         juce::Path backgroundArc;
         backgroundArc.addCentredArc(centreX, centreY, radius, radius, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
-        g.setColour(black_bg);
+        g.setColour(ui::text);
         g.strokePath(backgroundArc,
                      juce::PathStrokeType(thickness, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         // Draw path of slider foreground (in white)
         juce::Path foregroundArc;
         foregroundArc.addCentredArc(centreX, centreY, radius, radius, 0.0f, rotaryStartAngle, angle, true);
-        g.setColour(s.isEnabled() ? dial_fore : inactive_bg);
+        g.setColour(s.isEnabled() ? dial : inactive_control);
         g.strokePath(foregroundArc,
                      juce::PathStrokeType(thickness, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
@@ -58,20 +58,20 @@ public:
         auto pointerThickness = thickness;
         p.addRectangle(-pointerThickness * 0.5f, -radius, pointerThickness, pointerLength);
         p.applyTransform(juce::AffineTransform::rotation(angle).translated(centreX, centreY));
-        g.setColour(black_bg);
+        g.setColour(ui::text);
         g.fillPath(p);
     }
 
     void drawLinearSlider(juce::Graphics& g, int x, int y, int width, int height, float sliderPos, float minSliderPos,
                           float maxSliderPos, juce::Slider::SliderStyle style, juce::Slider& s) override {
         if (style == juce::Slider::SliderStyle::LinearBar) {
-            g.fillAll(inactive_bg);
+            g.fillAll(inactive_control);
             juce::Rectangle<int> bound{x, y, width, height};
-            g.setColour(orange_fore);
+            g.setColour(slider_fill);
             g.fillRect(bound.removeFromLeft(static_cast<int>(sliderPos)));
             juce::Rectangle<int> bound2{x, y, width, height};
-            g.setColour(black_bg);
-            g.setColour(black_bg);
+            g.setColour(ui::text);
+            g.setColour(ui::text);
             g.drawRect(bound2);
             // g.drawText(s.getTextFromValue(s.getValue()), bound2, juce::Justification::centred);
         }
@@ -85,7 +85,7 @@ public:
 
     // Slider textbox
     void drawLabel(juce::Graphics& g, juce::Label& label) override {
-        g.setColour(black_bg);
+        g.setColour(ui::text);
 
         juce::String text = label.getText();
         int width = label.getWidth();
@@ -98,8 +98,8 @@ public:
     void drawComboBox(juce::Graphics& g, int width, int height, bool isButtonDown, int buttonX, int buttonY,
                       int buttonW, int buttonH, juce::ComboBox& box) override {
         juce::ignoreUnused(width, height, isButtonDown);
-        g.fillAll(box.isEnabled() ? ui::light_green_bg : ui::green_bg);
-        g.setColour(black_bg);
+        g.fillAll(box.isEnabled() ? ui::control_background : ui::main_background);
+        g.setColour(ui::text);
         g.drawRect(g.getClipBounds());
         juce::Rectangle<int> b{buttonX, buttonY, buttonW, buttonH};
         g.drawText(juce::String::fromUTF8("▼"), b, juce::Justification::centred);
@@ -113,21 +113,21 @@ public:
 
     void drawPopupMenuBackground(juce::Graphics& g, int width, int height) override {
         juce::ignoreUnused(width, height);
-        g.fillAll(ui::light_green_bg);
+        g.fillAll(ui::control_background);
     }
 
     void drawMenuBarItem(juce::Graphics& g, int width, int height, int itemIndex, const juce::String& itemText,
                          bool isMouseOverItem, bool isMenuOpen, bool /*isMouseOverBar*/,
                          juce::MenuBarComponent& menuBar) override {
         if (!menuBar.isEnabled()) {
-            g.setColour(ui::green_bg);
+            g.setColour(ui::main_background);
         }
         else if (isMenuOpen || isMouseOverItem) {
-            g.fillAll(ui::light_green_bg);
-            g.setColour(black_bg);
+            g.fillAll(ui::control_background);
+            g.setColour(ui::text);
         }
         else {
-            g.setColour(black_bg);
+            g.setColour(ui::text);
         }
 
         g.setFont(getMenuBarFont(menuBar, itemIndex, itemText));
@@ -144,19 +144,19 @@ public:
             auto r = area.reduced(4, 0);
             r.removeFromTop(juce::roundToInt(((float)r.getHeight() * 0.5f) - 0.5f));
 
-            g.setColour(black_bg);
+            g.setColour(ui::text);
             g.fillRect(r.removeFromTop(1));
         }
         else {
             auto r = area.reduced(1);
-            auto text_color = black_bg;
+            auto text_color = ui::text;
 
             if (isHighlighted && isActive) {
-                g.setColour(orange_fore);
+                g.setColour(slider_fill);
                 g.fillRect(r);
             }
             else if (!isActive) {
-                text_color = inactive_bg;
+                text_color = inactive_control;
             }
 
             r.reduce(juce::jmin(5, area.getWidth() / 20), 0);
@@ -339,7 +339,7 @@ public:
 
         label.setText(title, juce::dontSendNotification);
         label.setJustificationType(juce::Justification::centredBottom);
-        SetLableBlack(label);
+        SetPaletteTextColor(label);
         addAndMakeVisible(label);
 
         slider_menu_.menu_.setLookAndFeel(GetLookAndFeel());
@@ -499,16 +499,16 @@ public:
             : parent_(parent) {}
         void paint(juce::Graphics& g) override {
             if (parent_.selecting_ == this) {
-                g.fillAll(ui::active_bg);
+                g.fillAll(ui::active_control);
             }
             else {
-                g.fillAll(ui::inactive_bg);
+                g.fillAll(ui::inactive_control);
             }
 
-            g.setColour(ui::black_bg);
+            g.setColour(ui::text);
             g.drawText(title, getLocalBounds(), juce::Justification::centred);
 
-            g.setColour(black_bg);
+            g.setColour(ui::text);
             g.drawRect(getLocalBounds());
         }
 
@@ -659,11 +659,11 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
-        auto color = getToggleState() ? active_bg : inactive_bg;
+        auto color = getToggleState() ? active_control : inactive_control;
         auto b = getLocalBounds();
         g.setColour(color);
         g.fillRect(b);
-        g.setColour(black_bg);
+        g.setColour(ui::text);
         g.drawRect(b);
         g.drawText(getToggleState() ? on_text_ : off_text_, b, juce::Justification::centred);
     }
@@ -685,10 +685,10 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
-        g.fillAll(isDown() || isMouseOver() ? active_bg : inactive_bg);
+        g.fillAll(isDown() || isMouseOver() ? active_control : inactive_control);
         auto b = getLocalBounds();
         auto const fb = b.toFloat();
-        g.setColour(black_bg);
+        g.setColour(ui::text);
         if (isDown()) {
             g.drawHorizontalLine(0, 0, fb.getRight());
             g.drawHorizontalLine(1, 0, fb.getRight());
@@ -698,7 +698,7 @@ public:
         else {
             g.drawRect(b);
         }
-        g.setColour(black_bg);
+        g.setColour(ui::text);
         g.drawText(getButtonText(), b, juce::Justification::centred);
     }
 };

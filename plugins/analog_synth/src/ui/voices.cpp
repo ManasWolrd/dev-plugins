@@ -4,7 +4,7 @@
 namespace analogsynth {
 VoicesGui::VoicesGui(Synth& synth) {
     title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(title_);
+    ui::SetPaletteTextColor(title_);
     addAndMakeVisible(title_);
 
     legato_.BindParam(synth.param_legato.ptr_);
@@ -14,14 +14,14 @@ VoicesGui::VoicesGui(Synth& synth) {
     voice_.BindParam(synth.param_num_voices.ptr_);
     addAndMakeVisible(voice_);
     voice_title_.setJustificationType(juce::Justification::centredLeft);
-    ui::SetLableBlack(voice_title_);
+    ui::SetPaletteTextColor(voice_title_);
     addAndMakeVisible(voice_title_);
 }
 
 void VoicesGui::paint(juce::Graphics& g) {
     auto content_bound = getLocalBounds().reduced(1);
-    g.fillAll(ui::light_green_bg);
-    g.setColour(ui::green_bg);
+    g.fillAll(ui::control_background);
+    g.setColour(ui::main_background);
     g.fillRect(content_bound);
 }
 
