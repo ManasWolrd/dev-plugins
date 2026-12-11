@@ -119,17 +119,3 @@ add_subdirectory(libs/json)
 # plugins
 # ------------------------------------------------------------
 add_subdirectory(plugins)
-
-option(BUILD_VITAL_REVERB_BENCHMARKS "Build VitalReverb scatter benchmarks" OFF)
-option(BUILD_PLUGINSHARED_BENCHMARKS "Build shared DSP benchmarks" OFF)
-if(BUILD_VITAL_REVERB_BENCHMARKS OR BUILD_PLUGINSHARED_BENCHMARKS)
-    set(BENCHMARK_ENABLE_TESTING OFF)
-    set(BENCHMARK_ENABLE_INSTALL OFF)
-    add_subdirectory(libs/benchmark EXCLUDE_FROM_ALL)
-endif()
-if(BUILD_VITAL_REVERB_BENCHMARKS)
-    add_subdirectory(plugins/vital_reverb/bench)
-endif()
-if(BUILD_PLUGINSHARED_BENCHMARKS)
-    add_subdirectory(plugins/pluginshared/bench)
-endif()

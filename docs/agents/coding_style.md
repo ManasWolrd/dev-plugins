@@ -10,11 +10,13 @@
 | Compile-time constants | `k` prefix followed by `PascalCase` | `kNum`, `kA`, `kPIO2`, `kTableSize` |
 | Macros | `UPPER_SNAKE_CASE` | `QWQDSP_WORK_DIR`, `QWQDSP_HAVE_IPP` |
 
-# C++ Standard
+# Code
 
 - C++20
 - Use `static constexpr` for coefficient arrays.
 - Use `#pragma once` in header files.
+- When using `plugins\pluginshared\include\pluginshared\simd` types, you should use simd::Array, otherwise an unalign access exception will happen
+- Use `RelWithDebInfo` for shorter link time
 
 # Comments
 
