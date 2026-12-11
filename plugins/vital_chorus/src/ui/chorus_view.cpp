@@ -1,5 +1,5 @@
 #include "chorus_view.hpp"
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 #include "../PluginProcessor.h"
 #include "../global.hpp"
 

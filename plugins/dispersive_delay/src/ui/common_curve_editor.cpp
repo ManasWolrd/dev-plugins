@@ -1,5 +1,5 @@
 #include "common_curve_editor.h"
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 
 static constexpr auto width = 20;
 static constexpr auto height = width;

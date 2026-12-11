@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include <pluginshared/preset_manager.hpp>
+#include <pluginshared/preset/preset_manager.hpp>
 
 #include "dsp/idsp.hpp"
 #include "params.hpp"

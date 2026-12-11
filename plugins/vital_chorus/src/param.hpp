@@ -2,8 +2,8 @@
 #include <atomic>
 #include <numbers>
 #include "dsp/idsp.hpp"
-#include "pluginshared/bpm_sync_lfo.hpp"
-#include "pluginshared/wrap_parameters.hpp"
+#include "pluginshared/params/bpm_sync_lfo.hpp"
+#include "pluginshared/params/wrap_parameters.hpp"
 #include "qwqdsp/convert.hpp"
 #include "global.hpp"
 

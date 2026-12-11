@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "pluginshared/preset_manager.hpp"
+#include "pluginshared/preset/preset_manager.hpp"
 
 #include "dsp/engine.hpp"
 #include "params.hpp"

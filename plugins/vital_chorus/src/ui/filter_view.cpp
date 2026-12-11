@@ -1,6 +1,6 @@
 #include "filter_view.hpp"
 #include <complex>
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 #include "../PluginProcessor.h"
 #include "qwqdsp/convert.hpp"
 

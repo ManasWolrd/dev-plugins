@@ -1,7 +1,7 @@
 #pragma once
 #include <atomic>
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "pluginshared/wrap_parameters.hpp"
+#include "pluginshared/params/wrap_parameters.hpp"
 
 namespace green_vocoder {
 

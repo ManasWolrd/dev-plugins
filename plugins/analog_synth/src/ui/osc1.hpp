@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 
 namespace analogsynth {
 class Synth;

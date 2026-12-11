@@ -1,6 +1,6 @@
 #pragma once
-#include <pluginshared/component.hpp>
-#include <pluginshared/bpm_sync_lfo.hpp>
+#include <pluginshared/ui/component.hpp>
+#include <pluginshared/params/bpm_sync_lfo.hpp>
 
 namespace analogsynth {
 class BpmSyncDial : public juce::Component {

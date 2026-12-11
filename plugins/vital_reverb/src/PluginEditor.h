@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ui/plugin_ui.hpp"
-#include <pluginshared/plugin_editor.hpp>
+#include <pluginshared/ui/plugin_editor.hpp>
 
 class EmptyAudioProcessorEditor final
     : public pluginshared::PluginEditorBase<EmptyAudioProcessor, PluginUi> {

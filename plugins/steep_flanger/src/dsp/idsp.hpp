@@ -2,7 +2,7 @@
 #include <juce_core/juce_core.h>
 #include <memory>
 #include <string_view>
-#include <pluginshared/bpm_sync_lfo.hpp>
+#include <pluginshared/params/bpm_sync_lfo.hpp>
 
 namespace steep_flanger {
 

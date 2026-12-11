@@ -1,6 +1,6 @@
 #pragma once
-#include <pluginshared/bpm_sync_lfo.hpp>
-#include <pluginshared/preset_manager.hpp>
+#include <pluginshared/params/bpm_sync_lfo.hpp>
+#include <pluginshared/preset/preset_manager.hpp>
 
 #include "dsp/idsp.hpp"
 #include "param.hpp"

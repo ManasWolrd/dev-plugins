@@ -2,7 +2,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "color_panel.hpp"
 #include "component.hpp"
-#include "preset_manager.hpp"
+#include "pluginshared/preset/preset_manager.hpp"
 
 namespace pluginshared {
 class PresetPanel

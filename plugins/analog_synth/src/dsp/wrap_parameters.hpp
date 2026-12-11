@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include <pluginshared/bpm_sync_lfo.hpp>
+#include <pluginshared/params/bpm_sync_lfo.hpp>
 #include "constant.hpp"
 
 namespace analogsynth {

@@ -1,7 +1,7 @@
 #pragma once
-#include <pluginshared/juce_param_listener.hpp>
-#include <pluginshared/preset_manager.hpp>
-#include <pluginshared/wrap_parameters.hpp>
+#include <pluginshared/params/juce_param_listener.hpp>
+#include <pluginshared/preset/preset_manager.hpp>
+#include <pluginshared/params/wrap_parameters.hpp>
 
 #include "dsp/idsp.hpp"
 

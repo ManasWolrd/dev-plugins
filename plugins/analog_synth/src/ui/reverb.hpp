@@ -1,5 +1,5 @@
 #pragma once
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 #include "bpm_dial.hpp"
 
 namespace analogsynth {

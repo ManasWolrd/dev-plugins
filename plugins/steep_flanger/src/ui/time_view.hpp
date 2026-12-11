@@ -1,7 +1,7 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "global.hpp"
-#include "pluginshared/component.hpp"
+#include "pluginshared/ui/component.hpp"
 
 class SteepFlangerAudioProcessor;
 

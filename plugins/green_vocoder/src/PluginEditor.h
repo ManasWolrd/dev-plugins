@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pluginshared/plugin_editor.hpp>
+#include <pluginshared/ui/plugin_editor.hpp>
 #include "ui/plugin_ui.hpp"
 
 class AudioPluginAudioProcessorEditor final

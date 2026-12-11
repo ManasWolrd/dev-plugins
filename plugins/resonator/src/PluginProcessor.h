@@ -1,6 +1,6 @@
 #pragma once
-#include <pluginshared/juce_param_listener.hpp>
-#include <pluginshared/preset_manager.hpp>
+#include <pluginshared/params/juce_param_listener.hpp>
+#include <pluginshared/preset/preset_manager.hpp>
 
 #include "poly_manager.hpp"
 #include "resonator.hpp"

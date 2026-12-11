@@ -1,6 +1,6 @@
 #include "modulations.hpp"
 
-#include <pluginshared/component.hpp>
+#include <pluginshared/ui/component.hpp>
 
 #include "../dsp/synth.hpp"
 #include "../PluginProcessor.h"

@@ -4,7 +4,7 @@
 
 #include "dsp/idsp.hpp"
 #include "global.hpp"
-#include "pluginshared/wrap_parameters.hpp"
+#include "pluginshared/params/wrap_parameters.hpp"
 
 class Params : public juce::AudioProcessorParameter::Listener {
 public:

@@ -2,8 +2,8 @@
 #include <complex>
 #include <vector>
 
-#include "pluginshared/component.hpp"
-#include "pluginshared/preset_panel.hpp"
+#include "pluginshared/ui/component.hpp"
+#include "pluginshared/ui/preset_panel.hpp"
 
 #include "global.hpp"
 #include "params.hpp"

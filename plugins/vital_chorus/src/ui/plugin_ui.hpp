@@ -1,7 +1,7 @@
 #pragma once
 
-#include <pluginshared/component.hpp>
-#include <pluginshared/preset_panel.hpp>
+#include <pluginshared/ui/component.hpp>
+#include <pluginshared/ui/preset_panel.hpp>
 
 #include "chorus_view.hpp"
 #include "filter_view.hpp"

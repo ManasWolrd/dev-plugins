@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
-#include <pluginshared/preset_panel.hpp>
+#include <pluginshared/ui/preset_panel.hpp>
 #include "ui/osc1.hpp"
 #include "ui/osc2.hpp"
 #include "ui/osc3.hpp"

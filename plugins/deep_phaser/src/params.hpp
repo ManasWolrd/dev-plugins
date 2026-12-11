@@ -6,8 +6,8 @@
 #include <span>
 
 #include "global.hpp"
-#include "pluginshared/bpm_sync_lfo.hpp"
-#include "pluginshared/wrap_parameters.hpp"
+#include "pluginshared/params/bpm_sync_lfo.hpp"
+#include "pluginshared/params/wrap_parameters.hpp"
 
 // ------------------------------------------------------------
 // 参数：抽象为 pluginshared 包装 + atomic bool 驱动的系数重建回调
