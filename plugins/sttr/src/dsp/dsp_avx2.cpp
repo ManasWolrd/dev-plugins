@@ -3,7 +3,7 @@
 #if PLUGINSHARED_ARCH_X86_64
 
 #define SIMD_USE_AVX2
-#define INST_NAME "avx2"
+#define INST_NAME "AVX2"
 
 #include "dsp_impl.hpp"
 

@@ -3,7 +3,7 @@
 #if PLUGINSHARED_ARCH_X86_64
 
 #define SIMD_USE_FMA
-#define INST_NAME "fma"
+#define INST_NAME "FMA"
 
 #include "dsp_impl.hpp"
 

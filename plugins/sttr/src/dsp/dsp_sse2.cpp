@@ -3,7 +3,7 @@
 #if PLUGINSHARED_ARCH_X86_64
 
 #define SIMD_USE_SSE2
-#define INST_NAME "sse2"
+#define INST_NAME "SSE2"
 
 #include "dsp_impl.hpp"
 

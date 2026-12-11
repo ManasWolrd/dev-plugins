@@ -3,7 +3,7 @@
 #if PLUGINSHARED_ARCH_X86_64
 
 #define SIMD_USE_SSE4
-#define INST_NAME "sse4"
+#define INST_NAME "SSE4"
 
 #include "dsp_impl.hpp"
 

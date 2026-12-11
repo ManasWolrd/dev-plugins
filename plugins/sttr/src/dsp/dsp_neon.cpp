@@ -3,7 +3,7 @@
 #if PLUGINSHARED_SUPPORTED_ARM64
 
 #define SIMD_USE_NEON
-#define INST_NAME "neon"
+#define INST_NAME "NEON"
 
 #include "dsp_impl.hpp"
 

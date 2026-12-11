@@ -4,7 +4,8 @@
 #include "../PluginProcessor.h"
 
 PluginUi::PluginUi(EmptyAudioProcessor& p)
-    : preset_(*p.preset_manager_) {
+    : tooltip_(this, 500)
+    , preset_(*p.preset_manager_) {
     preset_.SetDspInstName(p.dsp_->InstName().data());
     addAndMakeVisible(preset_);
 
@@ -35,14 +36,24 @@ PluginUi::PluginUi(EmptyAudioProcessor& p)
     freeze_.BindParam(p.params_.freeze.ptr_);
     addAndMakeVisible(freeze_);
     cut_.BindParam(p.params_.cut.ptr_);
+    cut_.setTooltip(
+        "Mute the reverb input while freeze is on, so the frozen tail is not fed with new sound.\nHas no effect when freeze is off.");
     addAndMakeVisible(cut_);
     flat_.BindParam(p.params_.flat.ptr_);
+    flat_.setTooltip(
+        "Flatten the feedback damping while freeze is on, so the frozen tail keeps its full frequency spectrum.\nHas no effect when freeze is off.");
     addAndMakeVisible(flat_);
 
     panic_.onClick = [&p] { p.panic_flag_ = true; };
     addAndMakeVisible(panic_);
 
     setSize(500, 230);
+
+    tooltip_.setLookAndFeel(ui::GetLookAndFeel());
+}
+
+PluginUi::~PluginUi() {
+    tooltip_.setLookAndFeel(nullptr);
 }
 
 void PluginUi::resized() {

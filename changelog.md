@@ -42,6 +42,7 @@
 
 ## VitalReverb
 
+- Added: tooltips for the `cut` and `flat` switches, explaining that both only take effect while `freeze` is on.
 - Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 - Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging hides the cursor and restores it at the drag start position on release.
 
@@ -52,5 +53,6 @@
 
 ## STTR
 
+- Changed: the instruction-set name shown in the preset panel is uppercase (`SSE2` / `SSE4` / `AVX` / `AVX2` / `FMA` / `NEON`), matching the other plugins.
 - Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 - Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging hides the cursor and restores it at the drag start position on release.
