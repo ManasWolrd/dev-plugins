@@ -60,27 +60,6 @@ public:
         g.fillPath(p);
     }
 
-    void drawLinearSlider(juce::Graphics& g, int x, int y, int width, int height, float sliderPos, float minSliderPos,
-                          float maxSliderPos, juce::Slider::SliderStyle style, juce::Slider& s) override {
-        if (style == juce::Slider::SliderStyle::LinearBar) {
-            g.fillAll(inactive_control);
-            juce::Rectangle<int> bound{x, y, width, height};
-            g.setColour(slider_fill);
-            g.fillRect(bound.removeFromLeft(static_cast<int>(sliderPos)));
-            juce::Rectangle<int> bound2{x, y, width, height};
-            g.setColour(ui::text);
-            g.setColour(ui::text);
-            g.drawRect(bound2);
-            // g.drawText(s.getTextFromValue(s.getValue()), bound2, juce::Justification::centred);
-        }
-        else if (style == juce::Slider::SliderStyle::LinearBarVertical) {
-        }
-        else {
-            juce::LookAndFeel_V4::drawLinearSlider(g, x, y, width, height, sliderPos, minSliderPos, maxSliderPos, style,
-                                                   s);
-        }
-    }
-
     // Slider textbox
     void drawLabel(juce::Graphics& g, juce::Label& label) override {
         g.setColour(ui::text);
@@ -264,6 +243,39 @@ public:
 
 inline static CustomLookAndFeel* GetLookAndFeel() {
     static CustomLookAndFeel l;
+    return &l;
+}
+
+// Paints a vertical-drag slider as a flat bar with the value text on top of it.
+class FlatSliderLookAndFeel final : public CustomLookAndFeel {
+public:
+    juce::Slider::SliderLayout getSliderLayout(juce::Slider& slider) override {
+        juce::Slider::SliderLayout layout;
+        layout.sliderBounds = slider.getLocalBounds().reduced(1);
+        layout.textBoxBounds = slider.getLocalBounds();
+        return layout;
+    }
+
+    juce::Label* createSliderTextBox(juce::Slider& slider) override {
+        auto* label = CustomLookAndFeel::createSliderTextBox(slider);
+        label->setInterceptsMouseClicks(false, true);
+        return label;
+    }
+
+    void drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
+                          float sliderPos, float, float, juce::Slider&) override {
+        g.fillAll(inactive_control);
+
+        g.setColour(slider_fill);
+        g.fillRect(x, y, juce::roundToInt(static_cast<float>(width) * sliderPos), height);
+
+        g.setColour(ui::text);
+        g.drawRect(x, y, width, height);
+    }
+};
+
+inline static FlatSliderLookAndFeel* GetFlatSliderLookAndFeel() {
+    static FlatSliderLookAndFeel l;
     return &l;
 }
 

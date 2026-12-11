@@ -8,86 +8,101 @@
 
 namespace ui {
 
-class SliderMenu : public juce::Slider::MouseListener {
+// Hides the cursor while dragging and returns it to the drag start position on release.
+class DragCursorSlider : public juce::Slider {
 public:
-    SliderMenu(juce::Slider& slider)
-        : slider_(slider) {}
+    using juce::Slider::Slider;
 
-    void mouseDown(const juce::MouseEvent& e) override {
-        auto action = [ptr_component = this] {
-            auto* editor = new juce::TextEditor;
-            editor->setText(ptr_component->slider_.getTextFromValue(ptr_component->slider_.getValue()));
-            editor->setSize(200, 50);
-
-            auto area = ptr_component->slider_.getScreenBounds();
-            juce::CallOutBox::launchAsynchronously(std::unique_ptr<juce::Component>(editor), area, nullptr);
-
-            editor->onReturnKey = [&slider = ptr_component->slider_, editor] {
-                slider.setValue(slider.getValueFromText(editor->getText()),
-                                juce::NotificationType::sendNotificationSync);
-                if (auto* callout = editor->findParentComponentOfClass<juce::CallOutBox>()) {
-                    callout->dismiss();
-                }
-            };
-            juce::MessageManager::callAsync([editor] {
-                editor->grabKeyboardFocus();
-                editor->selectAll();
-            });
-        };
-
-        if (e.mods.isPopupMenu()) {
-            if (e.mods.isCommandDown()) {
-                action();
-            }
-            else {
-                menu_.clear();
-                menu_.addItem("enter", action);
-
-                menu_.addItem("reset", [this] { slider_.setValue(slider_.getDoubleClickReturnValue()); });
-
-                if (on_menu_showup) {
-                    on_menu_showup(menu_);
-                }
-
-                juce::PopupMenu::Options op;
-                menu_.showMenuAsync(op.withMousePosition());
-            }
-        }
+protected:
+    void BeginCursorDrag(const juce::MouseEvent& e) {
+        drag_start_screen_pos_ = e.getScreenPosition();
     }
 
-    std::function<void(juce::PopupMenu&)> on_menu_showup;
-    juce::PopupMenu menu_;
+    void HideCursorWhileDragging(const juce::MouseEvent& e) {
+        if (cursor_hidden_ || !e.mods.isLeftButtonDown()) return;
+        auto* source = GetSource(e);
+        if (source == nullptr) return;
+        previous_cursor_ = getMouseCursor();
+        setMouseCursor(juce::MouseCursor::NoCursor);
+        source->enableUnboundedMouseMovement(true);
+        cursor_hidden_ = true;
+    }
+
+    void EndCursorDrag(const juce::MouseEvent& e) {
+        if (!cursor_hidden_) return;
+        if (auto* source = GetSource(e)) {
+            source->enableUnboundedMouseMovement(false);
+            source->setScreenPosition(drag_start_screen_pos_.toFloat());
+        }
+        setMouseCursor(previous_cursor_);
+        cursor_hidden_ = false;
+    }
+
 private:
-    juce::Slider& slider_;
+    static juce::MouseInputSource* GetSource(const juce::MouseEvent& e) {
+        return juce::Desktop::getInstance().getMouseSource(e.source.getIndex());
+    }
+
+    juce::Point<int> drag_start_screen_pos_;
+    juce::MouseCursor previous_cursor_;
+    bool cursor_hidden_ = false;
 };
 
 // ----------------------------------------
 // flat dial
 // ----------------------------------------
+// Double-click opens the value editor; ctrl/cmd+click resets to the parameter default.
+class DialSlider : public DragCursorSlider {
+public:
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (isEnabled() && e.mods.isCommandDown() && e.mods.isLeftButtonDown()) {
+            if (isDoubleClickReturnEnabled()) {
+                setValue(getDoubleClickReturnValue(), juce::sendNotificationSync);
+            }
+            return;
+        }
+        if (isEnabled() && e.mods.isLeftButtonDown()) BeginCursorDrag(e);
+        juce::Slider::mouseDown(e);
+    }
+
+    void mouseDrag(const juce::MouseEvent& e) override {
+        HideCursorWhileDragging(e);
+        juce::Slider::mouseDrag(e);
+    }
+
+    void mouseUp(const juce::MouseEvent& e) override {
+        juce::Slider::mouseUp(e);
+        EndCursorDrag(e);
+    }
+
+    void mouseDoubleClick(const juce::MouseEvent& e) override {
+        if (isEnabled() && e.mods.isLeftButtonDown() && !e.mods.isCommandDown()) {
+            showTextBox();
+            return;
+        }
+        juce::Slider::mouseDoubleClick(e);
+    }
+};
+
 class Dial : public juce::Component {
 public:
     Dial()
         : Dial("unname") {}
 
-    Dial(juce::StringRef title)
-        : slider_menu_(slider) {
+    Dial(juce::StringRef title) {
         slider.setSliderStyle(juce::Slider::SliderStyle::RotaryVerticalDrag);
         slider.setLookAndFeel(GetLookAndFeel());
-        slider.addMouseListener(&slider_menu_, true);
         addAndMakeVisible(slider);
 
         label.setText(title, juce::dontSendNotification);
         label.setJustificationType(juce::Justification::centredBottom);
         SetPaletteTextColor(label);
         addAndMakeVisible(label);
-
-        slider_menu_.menu_.setLookAndFeel(GetLookAndFeel());
     }
 
     ~Dial() override {
         slider.setLookAndFeel(nullptr);
         attach_ = nullptr;
-        slider_menu_.menu_.setLookAndFeel(nullptr);
     }
 
     void resized() override {
@@ -97,7 +112,7 @@ public:
         label.setFont(juce::Font{juce::FontOptions{title_h}});
         label.setBounds(top);
         slider.setBounds(b);
-        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, true,
+        slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false,
                                static_cast<int>(static_cast<float>(getWidth()) * 0.9f), static_cast<int>(title_h));
     }
 
@@ -111,30 +126,55 @@ public:
         attach_ = std::make_unique<juce::SliderParameterAttachment>(*param, slider);
     }
 
-    std::function<void(juce::PopupMenu&)>& OnMenuShowup() {
-        return slider_menu_.on_menu_showup;
-    }
-
-    juce::Slider slider;
+    DialSlider slider;
     juce::Label label; // dial title
 private:
     std::unique_ptr<juce::SliderParameterAttachment> attach_;
-    SliderMenu slider_menu_;
 };
 
-// ----------------------------------------
-// 仅左键可更改数值的 Slider
-// 右键/中键拖动不会改动数值；双击恢复默认值（沿用 JUCE 默认行为）
-// ----------------------------------------
-class LeftDragOnlySlider : public juce::Slider {
+// Vertical-drag slider: double-click opens the value editor, ctrl/cmd+click resets to the
+// default value.
+class LeftDragOnlySlider : public DragCursorSlider {
 public:
-    using juce::Slider::Slider;
+    using DragCursorSlider::DragCursorSlider;
 
     void mouseDown(const juce::MouseEvent& e) override {
-        // 仅纯粹的左键才允许拖动/更改数值
-        if (!e.mods.isLeftButtonDown())
+        if (isEnabled() && e.mods.isCommandDown() && e.mods.isLeftButtonDown()) {
+            if (isDoubleClickReturnEnabled()) {
+                setValue(getDoubleClickReturnValue(), juce::sendNotificationSync);
+            }
             return;
+        }
+        if (!e.mods.isLeftButtonDown()) return;
+        BeginCursorDrag(e);
         juce::Slider::mouseDown(e);
+    }
+
+    void mouseDrag(const juce::MouseEvent& e) override {
+        HideCursorWhileDragging(e);
+        juce::Slider::mouseDrag(e);
+    }
+
+    void mouseUp(const juce::MouseEvent& e) override {
+        juce::Slider::mouseUp(e);
+        EndCursorDrag(e);
+    }
+
+    void mouseDoubleClick(const juce::MouseEvent& e) override {
+        if (isEnabled() && e.mods.isLeftButtonDown() && !e.mods.isCommandDown()) {
+            ShowValueEditor();
+            return;
+        }
+        juce::Slider::mouseDoubleClick(e);
+    }
+
+private:
+    void ShowValueEditor() {
+        for (auto* child : getChildren()) {
+            if (auto* label = dynamic_cast<juce::Label*>(child)) {
+                label->showEditor();
+            }
+        }
     }
 };
 
@@ -143,20 +183,16 @@ public:
 // ----------------------------------------
 class FlatSlider : public juce::Component {
 public:
-    FlatSlider()
-        : slider_menu_(slider) {
-        slider.setSliderStyle(juce::Slider::SliderStyle::LinearBar);
-        slider.setLookAndFeel(GetLookAndFeel());
-        slider.addMouseListener(&slider_menu_, true);
+    FlatSlider() {
+        slider.setSliderStyle(juce::Slider::SliderStyle::RotaryVerticalDrag);
+        slider.setLookAndFeel(GetFlatSliderLookAndFeel());
         slider.setTextBoxIsEditable(false);
         addAndMakeVisible(slider);
-        slider_menu_.menu_.setLookAndFeel(GetLookAndFeel());
     }
 
     ~FlatSlider() override {
         slider.setLookAndFeel(nullptr);
         attach_ = nullptr;
-        slider_menu_.menu_.setLookAndFeel(nullptr);
     }
 
     void resized() override {
@@ -173,14 +209,9 @@ public:
         attach_ = std::make_unique<juce::SliderParameterAttachment>(*param, slider);
     }
 
-    std::function<void(juce::PopupMenu&)>& OnMenuShowup() {
-        return slider_menu_.on_menu_showup;
-    }
-
     LeftDragOnlySlider slider;
 private:
     std::unique_ptr<juce::SliderParameterAttachment> attach_;
-    SliderMenu slider_menu_;
 };
 
 // ----------------------------------------

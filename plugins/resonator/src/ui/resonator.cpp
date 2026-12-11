@@ -13,6 +13,8 @@ static juce::String FormatMidiNote(int note) {
 ResonatorBarGUI::ResonatorBarGUI(ResonatorAudioProcessor& p, size_t idx)
     : p_(p)
     , idx_(idx) {
+    // TODO: per-band "set all" dial actions (dispersion, damp, gain, decay, mix) were
+    // removed with the dial context menu; reintroduce them when this plugin is next maintained.
     auto& apvts = *p.value_tree_;
 
     pitch_.BindParam(apvts, juce::String{"pitch"} + juce::String{idx});
@@ -25,66 +27,21 @@ ResonatorBarGUI::ResonatorBarGUI(ResonatorAudioProcessor& p, size_t idx)
     addAndMakeVisible(fine_);
 
     dispersion_.BindParam(apvts, juce::String{"dispersion"} + juce::String{idx});
-    dispersion_.OnMenuShowup() = [single = this](juce::PopupMenu& m) {
-        m.addSeparator();
-        m.addItem("set all", [ptr = single](){
-            float const v = ptr->p_.dispersion_pole_radius_[0]->convertTo0to1(static_cast<float>(ptr->dispersion_.slider.getValue()));
-            for (auto& param : ptr->p_.dispersion_pole_radius_) {
-                param->setValueNotifyingHost(v);
-            }
-        });
-    };
     addAndMakeVisible(dispersion_);
 
     damp_.BindParam(apvts, juce::String{"damp"} + juce::String{idx});
-    damp_.OnMenuShowup() = [single = this](juce::PopupMenu& m) {
-        m.addSeparator();
-        m.addItem("set all", [ptr = single](){
-            float const v = ptr->p_.damp_pitch_[0]->convertTo0to1(static_cast<float>(ptr->damp_.slider.getValue()));
-            for (auto& param : ptr->p_.damp_pitch_) {
-                param->setValueNotifyingHost(v);
-            }
-        });
-    };
     addAndMakeVisible(damp_);
 
     gain_.BindParam(apvts, juce::String{"gain"} + juce::String{idx});
-    gain_.OnMenuShowup() = [single = this](juce::PopupMenu& m) {
-        m.addSeparator();
-        m.addItem("set all", [ptr = single](){
-            float const v = ptr->p_.damp_gain_db_[0]->convertTo0to1(static_cast<float>(ptr->gain_.slider.getValue()));
-            for (auto& param : ptr->p_.damp_gain_db_) {
-                param->setValueNotifyingHost(v);
-            }
-        });
-    };
     addAndMakeVisible(gain_);
 
     decay_.BindParam(apvts, juce::String{"decay"} + juce::String{idx});
-    decay_.OnMenuShowup() = [single = this](juce::PopupMenu& m) {
-        m.addSeparator();
-        m.addItem("set all", [ptr = single](){
-            float const v = ptr->p_.decays_[0]->convertTo0to1(static_cast<float>(ptr->decay_.slider.getValue()));
-            for (auto& param : ptr->p_.decays_) {
-                param->setValueNotifyingHost(v);
-            }
-        });
-    };
     addAndMakeVisible(decay_);
 
     polarity_.BindParam(apvts, juce::String{"polarity"} + juce::String{idx});
     addAndMakeVisible(polarity_);
 
     mix_.BindParam(apvts, juce::String{"mix"} + juce::String{idx});
-    mix_.OnMenuShowup() = [single = this](juce::PopupMenu& m) {
-        m.addSeparator();
-        m.addItem("set all", [ptr = single](){
-            float const v = ptr->p_.mix_volume_[0]->convertTo0to1(static_cast<float>(ptr->mix_.slider.getValue()));
-            for (auto& param : ptr->p_.mix_volume_) {
-                param->setValueNotifyingHost(v);
-            }
-        });
-    };
     addAndMakeVisible(mix_);
 }
 

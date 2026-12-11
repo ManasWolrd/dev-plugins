@@ -16,7 +16,7 @@
 - Use `static constexpr` for coefficient arrays.
 - Use `#pragma once` in header files.
 - When using `plugins\pluginshared\include\pluginshared\simd` types, you should use simd::Array, otherwise an unalign access exception will happen
-- Use `RelWithDebInfo` for shorter link time
+- Default to `Debug` for development and code verification. Use `RelWithDebInfo` only when measuring performance or when compiler optimizations are explicitly required.
 
 # Comments
 
