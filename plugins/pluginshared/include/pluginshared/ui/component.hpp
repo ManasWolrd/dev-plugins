@@ -13,6 +13,10 @@ class DragCursorSlider : public juce::Slider {
 public:
     using juce::Slider::Slider;
 
+    void mouseDoubleClick(const juce::MouseEvent& e) override {
+        if (e.mods.isLeftButtonDown()) juce::Slider::mouseDoubleClick(e);
+    }
+
 protected:
     void BeginCursorDrag(const juce::MouseEvent& e) {
         drag_start_screen_pos_ = e.getScreenPosition();
@@ -51,10 +55,13 @@ private:
 // ----------------------------------------
 // flat dial
 // ----------------------------------------
-// Double-click opens the value editor; ctrl/cmd+click resets to the parameter default.
 class DialSlider : public DragCursorSlider {
 public:
     void mouseDown(const juce::MouseEvent& e) override {
+        if (isEnabled() && e.mods.isRightButtonDown()) {
+            showTextBox();
+            return;
+        }
         if (isEnabled() && e.mods.isCommandDown() && e.mods.isLeftButtonDown()) {
             if (isDoubleClickReturnEnabled()) {
                 setValue(getDoubleClickReturnValue(), juce::sendNotificationSync);
@@ -73,14 +80,6 @@ public:
     void mouseUp(const juce::MouseEvent& e) override {
         juce::Slider::mouseUp(e);
         EndCursorDrag(e);
-    }
-
-    void mouseDoubleClick(const juce::MouseEvent& e) override {
-        if (isEnabled() && e.mods.isLeftButtonDown() && !e.mods.isCommandDown()) {
-            showTextBox();
-            return;
-        }
-        juce::Slider::mouseDoubleClick(e);
     }
 };
 
@@ -132,13 +131,15 @@ private:
     std::unique_ptr<juce::SliderParameterAttachment> attach_;
 };
 
-// Vertical-drag slider: double-click opens the value editor, ctrl/cmd+click resets to the
-// default value.
 class LeftDragOnlySlider : public DragCursorSlider {
 public:
     using DragCursorSlider::DragCursorSlider;
 
     void mouseDown(const juce::MouseEvent& e) override {
+        if (isEnabled() && e.mods.isRightButtonDown()) {
+            ShowValueEditor();
+            return;
+        }
         if (isEnabled() && e.mods.isCommandDown() && e.mods.isLeftButtonDown()) {
             if (isDoubleClickReturnEnabled()) {
                 setValue(getDoubleClickReturnValue(), juce::sendNotificationSync);
@@ -158,14 +159,6 @@ public:
     void mouseUp(const juce::MouseEvent& e) override {
         juce::Slider::mouseUp(e);
         EndCursorDrag(e);
-    }
-
-    void mouseDoubleClick(const juce::MouseEvent& e) override {
-        if (isEnabled() && e.mods.isLeftButtonDown() && !e.mods.isCommandDown()) {
-            ShowValueEditor();
-            return;
-        }
-        juce::Slider::mouseDoubleClick(e);
     }
 
 private:

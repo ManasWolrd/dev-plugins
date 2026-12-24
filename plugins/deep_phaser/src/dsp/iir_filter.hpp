@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <vector>
 
-#include "global.hpp"
+#include "../global.hpp"
 
 // ------------------------------------------------------------
 // WarpedSection

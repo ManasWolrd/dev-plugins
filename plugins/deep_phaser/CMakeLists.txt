@@ -49,8 +49,8 @@ target_sources(${PLUGIN_NAME}
     PRIVATE
     src/PluginEditor.cpp
     src/PluginProcessor.cpp
-    src/ui/pz_edit_layer.cpp
-    src/ui/pz_response_layer.cpp
+    src/dsp/filter_generator.cpp
+    src/ui/response_view.cpp
 )
 
 target_include_directories(${PLUGIN_NAME}

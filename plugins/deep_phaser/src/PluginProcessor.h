@@ -4,11 +4,10 @@
 #include <pluginshared/params/bpm_sync_lfo.hpp>
 #include <pluginshared/preset/preset_manager.hpp>
 
-#include "deep_phaser.hpp"
+#include "dsp/deep_phaser.hpp"
 #include "global.hpp"
 #include "params.hpp"
 
-// ---------------------------------------- juce processor ----------------------------------------
 class DeepPhaserAudioProcessor final : public juce::AudioProcessor {
 public:
     //==============================================================================
@@ -53,8 +52,6 @@ public:
 
     deepphaser::Params params_;
     deepphaser::Engine engine_;
-
-    bool display_custom_{true};
 private:
     float barber_osc_phase_sync_{};
 

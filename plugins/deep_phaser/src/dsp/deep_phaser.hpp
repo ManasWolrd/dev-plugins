@@ -6,23 +6,26 @@
 #include <numbers>
 #include <vector>
 
-#include "global.hpp"
+#include "../global.hpp"
+#include "../params.hpp"
+#include "filter_generator.hpp"
 #include "iir_design.hpp"
 #include "iir_filter_cheap.hpp"
-#include "params.hpp"
 #include "pluginshared/dsp/stereo_iir_hilbert_cpx.hpp"
 #include "pluginshared/simd/simd.hpp"
 #include "qwqdsp/misc/smoother.hpp"
 
 // ------------------------------------------------------------
-// DeepPhaser2 音频引擎（标量实现）
-// 核心：
-//   H(z) 由 pzmap 拖拽零极点经部分分式分解为并行一阶节 R_k/(1 - p_k q)。
-//   以「级联一阶全通」A(z)^N 扭曲每个并行节的变量 q=A(z)^N，得到
-//   H(A(z)^N) —— H(z) 的响应被 A(z)^N 重复/拉伸，N 为重复次数(state)。
-//   每节 = WarpedSectionCheap（见 iir_filter_cheap.hpp），把延迟块替换成
-//   "延迟 + 全通级联"，消除零延迟反馈回路，无需代数求解。
-//   输出求和 Σ y_k，再叠加前馈项，最后做 dry/wet、反馈、barberpole 旋转。
+// DeepPhaser2 audio engine (scalar implementation)
+//   A mode generator (see filter_generator.hpp) supplies the prototype filter
+//   as upper-half-plane poles/zeros; the partial-fraction decomposition turns
+//   it into parallel first-order sections R_k/(1 - p_k q).
+//   The allpass cascade A(z)^N warps each section's delay q = A(z)^N, giving
+//   H(A(z)^N): the prototype response repeated/stretched N times, where N is
+//   `state`. Each section is a WarpedSectionCheap (see iir_filter_cheap.hpp)
+//   that replaces the delay block with "delay + allpass cascade", so there is
+//   no zero-delay feedback loop and no algebraic solve.
+//   Outputs are summed, dry/wet mixed, and optionally barberpole rotated.
 // ------------------------------------------------------------
 namespace deepphaser {
 
@@ -60,12 +63,6 @@ public:
     }
 
     void Update(Params& p) {
-        if (p.has_pz_from_state_.exchange(false, std::memory_order_acq_rel)) {
-            auto lock = juce::SpinLock::ScopedLockType(p.poles_zeros_lock_);
-            p.poles_ = p.poles_from_state_;
-            p.zeros_ = p.zeros_from_state_;
-        }
-
         size_t num_stages = static_cast<size_t>(p.state.Get());
         num_stages = std::clamp(num_stages, size_t{1}, global::kMaxStages);
 
@@ -75,49 +72,35 @@ public:
     }
 
     void RebuildCoeffs(Params& p, size_t num_stages) {
-        PoleZeroSet pz;
-        unsigned disabled_mask = 0;
-        {
-            auto lock = juce::SpinLock::ScopedLockType(p.poles_zeros_lock_);
-            for (size_t i = 0; i < global::kMaxSections; ++i) {
-                // 落入非法区（太靠近实轴）的极点，连同同索引零点整节禁用、不参与分解
-                if (global::IsPoleDisabled(p.poles_[i])) {
-                    disabled_mask |= (1u << i);
-                    continue;
-                }
-                pz.poles.push_back(global::ToComplex(p.poles_[i]));
-                pz.zeros.push_back(global::ToComplex(p.zeros_[i]));
-            }
-        }
+        PrototypeDesign prototype;
+        DesignPrototype(p.mode.Get(), p.GetDesignParams(), prototype);
 
-        // 启用集合变化会改变并行节与零极点的索引对应关系：清空全部节状态，
-        // 避免旧状态套到新节上产生咔哒（仅在增/删禁用节时发生，不是每次拖拽）
-        if (disabled_mask != disabled_mask_) {
-            for (auto& s : sections_) {
-                s.Reset();
-            }
-            disabled_mask_ = disabled_mask;
-        }
-
-        // 全部节被禁用：退化为直通（无滤波），避免保留过期系数
-        if (pz.poles.empty()) {
+        // No poles: the prototype degenerates to passthrough. Drop stale
+        // coefficients instead of keeping the previous design alive.
+        if (prototype.count == 0) {
             num_sections_ = 0;
             iir_fir_k_real_ = 1.0f;
             rebuild_stages_ = num_stages;
-            have_new_coeff_.store(true, std::memory_order_release);
             return;
         }
 
         DesignResult design;
-        ComputeResidues(pz, design);
+        ComputeResidues(prototype, design);
         if (!design.valid) {
             return; // 无效布局（极点太近/越界/失稳）：保持上一组系数
         }
 
-        // 展开后的节数 = 共轭对称全集合 (2 * kMaxSections)
-        size_t const expanded = design.sections.size();
+        size_t const expanded = design.count;
         if (expanded == 0 || expanded > sections_.size()) {
             return;
+        }
+
+        // A different section count means the state belongs to another layout;
+        // clear it so the old tail does not land on unrelated sections.
+        if (expanded != num_sections_) {
+            for (auto& s : sections_) {
+                s.Reset();
+            }
         }
         num_sections_ = expanded;
 
@@ -134,11 +117,6 @@ public:
             sections_[i].ResizeStages(num_stages);
         }
         rebuild_stages_ = num_stages;
-        have_new_coeff_.store(true, std::memory_order_release);
-    }
-
-    bool ExchangeNewCoeff() noexcept {
-        return have_new_coeff_.exchange(false, std::memory_order_acq_rel);
     }
 
     void ProcessBlock(float* left, float* right, int num_samples, Snapshot const& s) {
@@ -252,9 +230,7 @@ private:
     float iir_fir_k_real_{1.0f};
     size_t num_sections_{0};
     size_t rebuild_stages_{0};
-    unsigned disabled_mask_{0};   // 被禁用（非法）节的位掩码，用于检测启用集合变化
     float coeff_{0.0f};
-    std::atomic<bool> have_new_coeff_{};
 
     std::vector<WarpedSectionCheap> sections_;
 

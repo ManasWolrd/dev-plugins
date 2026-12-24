@@ -17,6 +17,9 @@
 
 ## DeepPhaser
 
+- Changed: the pole/zero map editor is replaced by a prototype filter selector (`filter` dropdown) and a plot of the prototype magnitude response. Each mode names and ranges its own knobs on the shared `param1`–`param3` slots (labels, value readouts and Ctrl/Cmd+click defaults come from the mode).
+- Added: prototype modes — `classic phaser` (band-pass), `classic phaser2` (low-pass), `stack bandpass` (band-pass stacked 1–8 times, using every parallel section), `brickwall` (Butterworth low-pass, 8th order or 16th via the `16th` toggle) and `triangle` (fixed 8 pole/zero pairs approximating a triangle on the dB axis).
+- Removed: pole/zero dragging and the stored `POLE_ZERO` state; existing projects restore their parameters and otherwise start from the default mode.
 - Changed: the barberpole LFO rate uses the same redesign as VitalChorus — a mode dropdown plus discrete divisions, always locked to the host transport.
 - Fixed: tempo division labels were inverted relative to the actual rate; the table is now monotonic and matches its labels.
 - Removed: the phase reset button and menu item, tempo division interpolation, and the PPQ-sync / tempo-snap toggles.

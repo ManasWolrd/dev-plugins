@@ -20,9 +20,6 @@ DeepPhaserAudioProcessor::DeepPhaserAudioProcessor()
     value_tree_ = std::make_unique<juce::AudioProcessorValueTreeState>(*this, nullptr, "PARAMETERS", std::move(layout));
     params_.BeginListening();
     preset_manager_ = std::make_unique<pluginshared::PresetManager>(*value_tree_, *this);
-
-    // 默认零极点布局
-    deepphaser::Params::InitDefaultPZ(params_.poles_, params_.zeros_);
 }
 
 DeepPhaserAudioProcessor::~DeepPhaserAudioProcessor() {
@@ -162,34 +159,10 @@ juce::AudioProcessorEditor* DeepPhaserAudioProcessor::createEditor() {
 void DeepPhaserAudioProcessor::getStateInformation(juce::MemoryBlock& destData) {
     suspendProcessing(true);
 
-    // 锁内仅复制数组
-    std::array<global::PolarPoint, global::kMaxSections> poles_snapshot{};
-    std::array<global::PolarPoint, global::kMaxSections> zeros_snapshot{};
-    {
-        const juce::SpinLock::ScopedLockType lock(params_.poles_zeros_lock_);
-        std::copy_n(params_.poles_.begin(), global::kMaxSections, poles_snapshot.begin());
-        std::copy_n(params_.zeros_.begin(), global::kMaxSections, zeros_snapshot.begin());
-    }
-
-    // 控制点以 (归一化极角 X, 模长 R) 序列化
-    juce::ValueTree pz{"POLE_ZERO"};
-    for (size_t i = 0; i < global::kMaxSections; ++i) {
-        pz.appendChild(
-            {
-                "ITEM",
-                {
-                  {"P_X", poles_snapshot[i].x},
-                  {"P_R", poles_snapshot[i].r},
-                  {"Z_X", zeros_snapshot[i].x},
-                  {"Z_R", zeros_snapshot[i].r},
-                  }
-        },
-            nullptr);
-    }
-
+    // PARAMETERS child keeps the layout older versions look for; the former
+    // POLE_ZERO child is gone now that modes generate the prototype.
     juce::ValueTree plugin_state{"PLUGIN_STATE"};
     plugin_state.appendChild(value_tree_->copyState(), nullptr);
-    plugin_state.appendChild(pz, nullptr);
 
     if (auto xml = plugin_state.createXml(); xml != nullptr) {
         copyXmlToBinary(*xml, destData);
@@ -205,30 +178,8 @@ void DeepPhaserAudioProcessor::setStateInformation(const void* data, int sizeInB
     auto plugin_state = juce::ValueTree::fromXml(xml);
 
     if (plugin_state.isValid()) {
-        auto parameters = plugin_state.getChildWithName("PARAMETERS");
-        if (parameters.isValid()) {
+        if (auto parameters = plugin_state.getChildWithName("PARAMETERS"); parameters.isValid()) {
             value_tree_->replaceState(parameters);
-        }
-        else {
-            // 无参数状态时仍保证默认布局已初始化
-        }
-
-        auto pz = plugin_state.getChildWithName("POLE_ZERO");
-        if (pz.isValid()) {
-            const juce::SpinLock::ScopedLockType lock(params_.poles_zeros_lock_);
-            // 默认布局作为未填充槽位的回退
-            deepphaser::Params::InitDefaultPZ(params_.poles_, params_.zeros_);
-            size_t i = 0;
-            for (auto item : pz) {
-                if (i >= global::kMaxSections)
-                    break;
-                params_.poles_[i] = {static_cast<float>(item.getProperty("P_X", 0.5)),
-                                     static_cast<float>(item.getProperty("P_R", 0.8))};
-                params_.zeros_[i] = {static_cast<float>(item.getProperty("Z_X", 0.5)),
-                                     static_cast<float>(item.getProperty("Z_R", 1.0))};
-                ++i;
-            }
-            params_.should_update_iir_.store(true, std::memory_order_release);
         }
     }
 
