@@ -26,22 +26,11 @@
 - Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 - Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging hides the cursor and restores it at the drag start position on release.
 
-## DispersiveDelay
-
-- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
-- Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging hides the cursor and restores it at the drag start position on release.
-
 ## GreenVocoder
 
 - Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
 - Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging a dial or bar hides the cursor and restores it at the drag start position on release.
 - Changed: flat bar controls adjust by vertical dragging, open the value editor on double-click, and reset to the default with Ctrl/Cmd+click; clicking the bar no longer jumps the value and the right-click menu is removed.
-
-## Resonator
-
-- Changed: the Edit Color panel replaces manual color-file editing with live previews, built-in presets, and separate text and chart background colors. Existing color settings migrate automatically.
-- Changed: dials open the value editor on double-click (or a click on the value text) and reset to the parameter default with Ctrl/Cmd+click; the right-click menu is removed. Dragging hides the cursor and restores it at the drag start position on release.
-- Removed: the per-band "set all" dial actions (dispersion, damp, gain, decay, mix).
 
 ## VitalReverb
 

@@ -21,14 +21,22 @@ ManasWorld 开发的音频插件
 | 名称 | 简介 |
 |------|------|
 | `DeepPhaser` | barberpole FIR 移相器 |
-| `DispersiveDelay` | 大规模全通滤波器实现的色散延迟 |
 | [`GreenVocoder`](docs/greenvocoder.zh.md) | 多算法声码器 |
-| `Resonator` | 带散射矩阵的非谐共振器 |
 | [`STTR`](docs/sttr.zh.md) | 即 [`short-time-time-reversal`](https://ccrma.stanford.edu/~hskim08/sttr/dev.html) |
 | [`SteepFlanger`](docs/steepflanger.zh.md) | barberpole FIR/IIR 镶边 |
 | `VitalChorus` | Vital 合成器合唱效果的移植 |
 | [`VitalReverb`](docs/vitalreverb.md) | Vital 合成器混响效果的移植 |
 | [`WarpCore`](docs/warpcore.md) | 多频段频谱反转 |
+
+### 已不再维护
+
+以下插件已不再维护，源码保留在 [`archived_plugins/`](archived_plugins/) 中仅供参考，不再参与构建和发布。
+
+| 名称 | 简介 |
+|------|------|
+| `AnalogSynth` | 复音模拟风格减法合成器 |
+| `DispersiveDelay` | 大规模全通滤波器实现的色散延迟 |
+| `Resonator` | 带散射矩阵的非谐共振器 |
 
 ---
 

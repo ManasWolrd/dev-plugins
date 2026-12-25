@@ -20,14 +20,22 @@ Click the link of the plugin name to see a more detailed introduction
 | name | description |
 |----------|------|
 | `DeepPhaser` | barberpole FIR phaser |
-| `DispersiveDelay` | massive allpass filter create dispersive delay |
 | [`GreenVocoder`](docs/greenvocoder.md) | multiple algorithm vocoder |
-| `Resonator` | inharmonic resonator with scatter matrix |
 | [`STTR`](docs/sttr.md) | aka [`short-time-time-reversal`](https://ccrma.stanford.edu/~hskim08/sttr/dev.html) |
 | [`SteepFlanger`](docs/steepflanger.md) | barberpole FIR/IIR flanger |
 | `VitalChorus` | port of vital synth's chorus |
 | [`VitalReverb`](docs/vitalreverb.md) | port of vital synth's reverb |
 | [`WarpCore`](docs/warpcore.md) | multiband spectral inversion |
+
+### Unmaintained
+
+The following plugins are no longer maintained. Their sources are kept in [`archived_plugins/`](archived_plugins/) for reference, and they are no longer built or released.
+
+| name | description |
+|----------|------|
+| `AnalogSynth` | polyphonic analog-style subtractive synth |
+| `DispersiveDelay` | massive allpass filter create dispersive delay |
+| `Resonator` | inharmonic resonator with scatter matrix |
 
 ---
 
