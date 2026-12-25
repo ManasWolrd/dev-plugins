@@ -1,8 +1,8 @@
 #pragma once
 #include <array>
 #include <qwqdsp/oscillator/noise.hpp>
-#include <qwqdsp/simd_element/envelope_follower.hpp>
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/envelope_follower.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 #include <span>
 
 #include "../global.hpp"

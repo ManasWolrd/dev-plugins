@@ -1,6 +1,6 @@
 #pragma once
 #include <qwqdsp/misc/smoother.hpp>
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 
 namespace green_vocoder::dsp {
 

@@ -1,6 +1,6 @@
 #pragma once
 #include <qwqdsp/convert.hpp>
-#include <qwqdsp/simd_element/one_pole_tpt_shelf.hpp>
+#include <pluginshared/simd_element/one_pole_tpt_shelf.hpp>
 
 namespace green_vocoder::dsp {
 class TiltFilter {

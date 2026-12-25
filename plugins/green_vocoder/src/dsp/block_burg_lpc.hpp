@@ -4,7 +4,7 @@
 #include <vector>
 
 #include <qwqdsp/oscillator/noise.hpp>
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 
 #include "../global.hpp"
 

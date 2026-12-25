@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <qwqdsp/filter/iir_design.hpp>
 #include <qwqdsp/filter/iir_design_extra.hpp>
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 
 #include "../global.hpp"
 

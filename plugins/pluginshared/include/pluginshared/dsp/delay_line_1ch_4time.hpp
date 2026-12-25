@@ -34,8 +34,8 @@ public:
 
     void Push(float x) noexcept {
         wpos_ = (wpos_ + 1) & mask_;
-        buffer_[wpos_] = x;
-        buffer_[wpos_ + size_] = x;
+        buffer_[static_cast<size_t>(wpos_)] = x;
+        buffer_[static_cast<size_t>(wpos_ + size_)] = x;
     }
 
     SimdT GetAfterPush(SimdT delay_samples) noexcept {

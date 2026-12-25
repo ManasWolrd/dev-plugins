@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
 #include <juce_audio_basics/juce_audio_basics.h>
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 #include <vector>
 
 #include "block_burg_lpc.hpp"

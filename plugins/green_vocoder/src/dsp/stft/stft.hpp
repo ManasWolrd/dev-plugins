@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-#include <qwqdsp/simd_element/simd_pack.hpp>
+#include <pluginshared/simd_element/simd_pack.hpp>
 #include <qwqdsp/spectral/real_fft_adv.hpp>
 
 #include "../../global.hpp"

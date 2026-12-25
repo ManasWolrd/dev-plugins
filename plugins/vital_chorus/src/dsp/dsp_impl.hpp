@@ -7,6 +7,7 @@
 #include "../param.hpp"
 #include "dsp_factory.hpp"
 #include "pluginshared/dsp/delay_line_multiple.hpp"
+#include "pluginshared/polymath.hpp"
 #include "pluginshared/simd/selected.hpp"
 
 #pragma GCC diagnostic push
@@ -303,8 +304,8 @@ private:
         float vcurr_highpass = last_highpass_coeff_;
         float const delta_highpass = (highpass_coeff_ - last_highpass_coeff_) * inv_processing_samples;
 
-        float const dry = qwqdsp::polymath::CosPi(mix_ * std::numbers::pi_v<float> * 0.5f);
-        float const wet = g * qwqdsp::polymath::SinPi(mix_ * std::numbers::pi_v<float> * 0.5f);
+        float const dry = pluginshared::polymath::CosPi(mix_ * std::numbers::pi_v<float> * 0.5f);
+        float const wet = g * pluginshared::polymath::SinPi(mix_ * std::numbers::pi_v<float> * 0.5f);
         SimdType curr_dry = simd::Broadcast<SimdType>(last_dry_);
         SimdType curr_wet = simd::Broadcast<SimdType>(last_wet_);
         SimdType delta_dry = simd::Broadcast<SimdType>((dry - last_dry_) * inv_processing_samples);
@@ -448,8 +449,8 @@ private:
         float vcurr_highpass = last_highpass_coeff_;
         float const delta_highpass = (highpass_coeff_ - last_highpass_coeff_) * inv_processing_samples;
 
-        float const dry = qwqdsp::polymath::CosPi(mix_ * std::numbers::pi_v<float> * 0.5f);
-        float const wet = g * qwqdsp::polymath::SinPi(mix_ * std::numbers::pi_v<float> * 0.5f);
+        float const dry = pluginshared::polymath::CosPi(mix_ * std::numbers::pi_v<float> * 0.5f);
+        float const wet = g * pluginshared::polymath::SinPi(mix_ * std::numbers::pi_v<float> * 0.5f);
         SimdType curr_dry = simd::Broadcast<SimdType>(last_dry_);
         SimdType curr_wet = simd::Broadcast<SimdType>(last_wet_);
         SimdType delta_dry = simd::Broadcast<SimdType>((dry - last_dry_) * inv_processing_samples);

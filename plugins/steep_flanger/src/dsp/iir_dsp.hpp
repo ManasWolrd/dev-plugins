@@ -7,6 +7,7 @@
 #include "global.hpp"
 #include "iirn_filter.hpp"
 #include "pluginshared/dsp/stereo_iir_hilbert_cpx.hpp"
+#include "pluginshared/polymath.hpp"
 #include "pluginshared/simd/simd.hpp"
 #include "qwqdsp/polymath.hpp"
 
@@ -200,8 +201,8 @@ public:
             float left_phase = shared_.phase_;
 
             simd::Float128 lfo_modu;
-            lfo_modu[0] = qwqdsp::polymath::SinPi(left_phase * std::numbers::pi_v<float>);
-            lfo_modu[1] = qwqdsp::polymath::SinPi(right_phase * std::numbers::pi_v<float>);
+            lfo_modu[0] = pluginshared::polymath::SinPi(left_phase * std::numbers::pi_v<float>);
+            lfo_modu[1] = pluginshared::polymath::SinPi(right_phase * std::numbers::pi_v<float>);
 
             float const delay_samples = param.delay_ms * shared_.fs_ / 1000.0f;
             float const depth_samples = param.depth_ms * shared_.fs_ / 1000.0f;
