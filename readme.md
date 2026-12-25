@@ -81,6 +81,34 @@ If macOS blocks a downloaded plugin, you can run the commands above on the plugi
 
 ---
 
+## Build
+
+Requirements: Git, CMake 3.22+ and a C++20 compiler (CI uses Clang on Windows and Ninja everywhere).
+
+Clone with submodules.
+
+```bash
+git clone --recursive https://github.com/ManasWolrd/dev-plugins.git
+# or, in an existing checkout
+git submodule update --init --recursive
+```
+
+Configure and build everything:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+Build a single plugin by passing its folder name and building its target:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCI_PLUGIN_TARGET=warpcore
+cmake --build build --target WarpCore_All --config Release
+```
+
+---
+
 ## for developers and agents
 see [developer.md](docs/developer.md)
 

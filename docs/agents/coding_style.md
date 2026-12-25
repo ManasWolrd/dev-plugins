@@ -22,14 +22,6 @@
 
 When edit or create file, write new comments in English.
 
-Default to no comments. Comment only information that cannot be readily inferred from the code: rationale, invariants, constraints, non-obvious algorithms, and subtle correctness requirements.
-
-Explain why, not what. Prefer self-explanatory code. Never narrate control flow, restate identifiers, add decorative section headers, or document the history of the current task. Do not invent rationale.
-
-Existing comment density is not a style precedent.
-
-A comment is justified only if removing it would cause a competent maintainer to lose important information.
-
 # clang-format
 
 Agents should run `clang-format` only when asked. Strict adherence to its formatting is optional for agents. Human maintainers run it periodically.

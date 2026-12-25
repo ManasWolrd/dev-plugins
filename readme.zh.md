@@ -82,6 +82,34 @@ sudo xattr -dr com.apple.quarantine /path/to/your/plugins/plugin_name.lv2
 
 ---
 
+## 构建
+
+依赖：Git、CMake 3.22+、支持 C++20 的编译器（CI 在 Windows 上使用 Clang，各平台均使用 Ninja）。
+
+克隆时必须带子模块。
+
+```bash
+git clone --recursive https://github.com/ManasWolrd/dev-plugins.git
+# 或者已有仓库中
+git submodule update --init --recursive
+```
+
+配置并构建全部插件：
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+只构建单个插件：传入插件目录名并构建对应 target：
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCI_PLUGIN_TARGET=warpcore
+cmake --build build --target WarpCore_All --config Release
+```
+
+---
+
 ## 开发者 / AI 代理
 
 参见 [developer.zh.md](developer.zh.md)
