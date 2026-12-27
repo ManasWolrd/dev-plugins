@@ -10,6 +10,12 @@
 #include "config.hpp"
 #include "platform.hpp"
 
+#if defined(__GNUC__) && !defined(__clang__) && PLUGINSHARED_ARCH_X86_64 && !defined(__AVX__)
+// These vector helpers have internal linkage and never cross ISA translation units.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpsabi"
+#endif
+
 namespace simd {
 #if defined(__clang__)
 using Float128 = float __attribute__((ext_vector_type(4)));
@@ -399,3 +405,7 @@ template <size_t I, class T, size_t N, size_t Alignment>
 struct tuple_element<I, simd::Array<T, N, Alignment>> : tuple_element<I, array<T, N>> {};
 
 } // namespace std
+
+#if defined(__GNUC__) && !defined(__clang__) && PLUGINSHARED_ARCH_X86_64 && !defined(__AVX__)
+#pragma GCC diagnostic pop
+#endif

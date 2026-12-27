@@ -64,12 +64,12 @@ public:
     void drawLabel(juce::Graphics& g, juce::Label& label) override {
         g.setColour(ui::text);
 
-        juce::String text = label.getText();
+        juce::String label_text = label.getText();
         int width = label.getWidth();
         int height = label.getHeight();
         // g.setFont(juce::Font{juce::FontOptions{static_cast<float>(height)}});
         g.setFont(label.getFont());
-        g.drawFittedText(text, 0, 0, width, height, label.getJustificationType(), 1);
+        g.drawFittedText(label_text, 0, 0, width, height, label.getJustificationType(), 1);
     }
 
     void drawComboBox(juce::Graphics& g, int width, int height, bool isButtonDown, int buttonX, int buttonY,
@@ -113,7 +113,7 @@ public:
 
     void drawPopupMenuItem(juce::Graphics& g, const juce::Rectangle<int>& area, const bool isSeparator,
                            const bool isActive, const bool isHighlighted, const bool isTicked, const bool hasSubMenu,
-                           const juce::String& text, const juce::String& shortcutKeyText, const juce::Drawable* icon,
+                           const juce::String& item_text, const juce::String& shortcutKeyText, const juce::Drawable* icon,
                            const juce::Colour* const textColourToUse) override {
         juce::ignoreUnused(textColourToUse);
 
@@ -177,7 +177,7 @@ public:
 
             r.removeFromRight(3);
             g.setColour(text_color);
-            g.drawFittedText(text, r, juce::Justification::centredLeft, 1);
+            g.drawFittedText(item_text, r, juce::Justification::centredLeft, 1);
 
             if (shortcutKeyText.isNotEmpty()) {
                 auto f2 = font;
@@ -193,13 +193,13 @@ public:
     /** Build the tooltip text layout — shared by getTooltipBounds (sizing)
         and drawTooltip (drawing). max_width caps the line width; the text
         wraps to fit it. */
-    juce::TextLayout LayoutTooltipText(const juce::String& text, juce::Colour colour, float max_width) const {
+    juce::TextLayout LayoutTooltipText(const juce::String& tooltip_text, juce::Colour colour, float max_width) const {
         constexpr float kTooltipFontSize = 13.0f;
 
         juce::AttributedString s;
         s.setWordWrap(juce::AttributedString::WordWrap::byChar);
         s.setJustification(juce::Justification::left);
-        s.append(text,
+        s.append(tooltip_text,
                  juce::FontOptions(kTooltipFontSize, juce::Font::FontStyleFlags::plain)
                      .withMetricsKind(getDefaultMetricsKind()),
                  colour);
@@ -224,7 +224,7 @@ public:
             .constrainedWithin(parentArea);
     }
 
-    void drawTooltip(juce::Graphics& g, const juce::String& text, int width, int height) override {
+    void drawTooltip(juce::Graphics& g, const juce::String& tooltip_text, int width, int height) override {
         juce::Rectangle<int> bounds(width, height);
         auto const cornerSize = 5.0f;
 
@@ -235,7 +235,7 @@ public:
         g.drawRoundedRectangle(bounds.toFloat().reduced(0.5f, 0.5f), cornerSize, 1.0f);
 
         // lay out at the draw area width so the text always wraps and fits
-        LayoutTooltipText(text, findColour(juce::TooltipWindow::textColourId),
+        LayoutTooltipText(tooltip_text, findColour(juce::TooltipWindow::textColourId),
                           static_cast<float>(juce::jmax(width - 8, 50)))
             .draw(g, bounds.reduced(4, 2).toFloat());
     }

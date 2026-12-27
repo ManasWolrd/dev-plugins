@@ -18,6 +18,13 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 # ------------------------------------------------------------
 add_subdirectory(libs/JUCE)
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # Limit per-link parallelism because several plugin formats can link at once.
+    get_target_property(juce_lto_links juce_recommended_lto_flags INTERFACE_LINK_LIBRARIES)
+    list(TRANSFORM juce_lto_links REPLACE ":-flto>" ":-flto=2>")
+    set_property(TARGET juce_recommended_lto_flags PROPERTY INTERFACE_LINK_LIBRARIES "${juce_lto_links}")
+endif()
+
 # ------------------------------------------------------------
 # cpp_simd_detector
 # ------------------------------------------------------------

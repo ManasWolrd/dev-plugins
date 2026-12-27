@@ -2,6 +2,12 @@
 
 #include "pluginshared/simd/selected.hpp"
 
+#if defined(__GNUC__) && !defined(__clang__) && PLUGINSHARED_ARCH_X86_64 && !defined(__AVX__)
+// Only AVX profiles call these internal helpers with 256-bit vectors.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpsabi"
+#endif
+
 namespace vital_reverb::dsp_detail {
 
 // The scatter is H * X * H, where H = I - J / 2 and J is the 4-by-4 all-ones matrix.
@@ -86,3 +92,7 @@ static inline ScatterBlock256 Scatter(const ScatterBlock256& x) noexcept {
 }
 
 } // namespace vital_reverb::dsp_detail
+
+#if defined(__GNUC__) && !defined(__clang__) && PLUGINSHARED_ARCH_X86_64 && !defined(__AVX__)
+#pragma GCC diagnostic pop
+#endif
