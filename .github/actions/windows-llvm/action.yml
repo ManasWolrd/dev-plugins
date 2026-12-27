@@ -1,0 +1,36 @@
+name: Windows LLVM
+description: Restore or install native LLVM tools for Windows builds
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      id: llvm
+      with:
+        path: ${{ runner.temp }}/llvm
+        key: llvm-windows-${{ runner.arch }}-${{ hashFiles('.github/actions/windows-llvm/install.py') }}
+
+    - uses: actions/setup-python@v6
+      if: steps.llvm.outputs.cache-hit != 'true'
+      with:
+        python-version: '3.14'
+
+    - name: Download and extract LLVM
+      if: steps.llvm.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: python "$env:GITHUB_ACTION_PATH/install.py"
+
+    - name: Add LLVM to PATH
+      shell: pwsh
+      run: |
+        "$env:RUNNER_TEMP/llvm/bin" >> $env:GITHUB_PATH
+
+    - name: Verify Clang
+      shell: pwsh
+      run: |
+        foreach ($tool in 'clang', 'clang++') {
+          $info = & $tool --version
+          $info
+          if ($LASTEXITCODE -ne 0 -or $info[0] -notmatch '^clang version 23\.1\.7\b') {
+            throw "Unexpected $tool version"
+          }
+        }

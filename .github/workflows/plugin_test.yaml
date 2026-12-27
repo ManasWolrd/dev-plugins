@@ -25,7 +25,10 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   DISPLAY: :0 # linux pluginval needs this
   HOMEBREW_NO_INSTALL_CLEANUP: 1
-  SCCACHE_GHA_ENABLED: true
+  IPP_VERSION: '2022.3.0.387'
+  CMAKE_C_COMPILER_LAUNCHER: sccache
+  CMAKE_CXX_COMPILER_LAUNCHER: sccache
+  SCCACHE_GHA_ENABLED: 'on'
   SCCACHE_CACHE_MULTIARCH: 1
 
 # jobs are run in parallel on different machines
@@ -101,7 +104,7 @@ jobs:
           pluginval-binary: pluginval.app/Contents/MacOS/pluginval
           artifact_name: plugin-macos-universal
         - name: Windows
-          os: windows-latest
+          os: windows-2022
           wix_arch: x64
           pluginval-binary: ./pluginval.exe
           artifact_name: plugin-win
@@ -110,20 +113,32 @@ jobs:
           artifact_name: plugin-win-arm64
 
     steps:
-    ##### prepare compiler and dependency #####
-    ### windows
-    - name: Install IPP (Windows)
-      if: runner.os == 'Windows' && runner.arch == 'X64'
-      run: |
-        nuget install intelipp.static.win-x64 -Version 2022.3.0.387
-
-    - name: Install Clang
-      if: runner.os == 'Windows' && runner.arch == 'X64'
-      uses: egor-tensin/setup-clang@v2
+    - name: Checkout code
+      uses: actions/checkout@v7
       with:
-        version: latest
-        platform: x86
-        cc: 1
+        submodules: recursive
+        fetch-depth: 1
+
+    - name: Set up sccache
+      uses: Mozilla-Actions/sccache-action@v0.0.11
+      with:
+        version: v0.23.0
+
+    - name: Set up LLVM (Windows)
+      if: runner.os == 'Windows'
+      uses: ./.github/actions/windows-llvm
+
+    - name: Cache IPP (Windows x64)
+      if: runner.os == 'Windows' && runner.arch == 'X64'
+      id: ipp
+      uses: actions/cache@v4
+      with:
+        path: ~/.nuget/packages/intelipp.static.win-x64/${{ env.IPP_VERSION }}
+        key: ipp-win-x64-${{ env.IPP_VERSION }}
+
+    - name: Install IPP (Windows x64)
+      if: runner.os == 'Windows' && runner.arch == 'X64' && steps.ipp.outputs.cache-hit != 'true'
+      run: nuget install intelipp.static.win-x64 -Version $env:IPP_VERSION -NonInteractive
 
     ### linux
     - name: Install JUCE dependencies (Linux)
@@ -155,12 +170,6 @@ jobs:
         fi
 
     ##### config and build #####
-    - name: Checkout code
-      uses: actions/checkout@v7
-      with:
-        submodules: recursive
-        fetch-depth: 0
-
     - name: Build (Windows)
       if: runner.os == 'Windows'
       run: |
