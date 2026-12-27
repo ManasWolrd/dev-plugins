@@ -98,7 +98,7 @@ jobs:
     - name: Cache IPP (Windows x64)
       if: runner.os == 'Windows' && runner.arch == 'X64'
       id: ipp
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: ~/.nuget/packages/intelipp.static.win-x64/${{ env.IPP_VERSION }}
         key: ipp-win-x64-${{ env.IPP_VERSION }}
