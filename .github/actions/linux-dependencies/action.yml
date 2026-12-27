@@ -1,0 +1,50 @@
+name: Linux dependencies
+description: Cache and install JUCE dependencies and x64 Intel IPP
+runs:
+  using: composite
+  steps:
+    - name: Resolve Linux packages
+      id: apt
+      shell: bash
+      run: |
+        packages=(
+          libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev
+          libxext-dev libfreetype-dev libfontconfig1-dev libwebkit2gtk-4.1-dev
+          libglu1-mesa-dev xvfb ninja-build
+        )
+        if [[ "$RUNNER_ARCH" == X64 ]]; then
+          curl -fsSL --retry 3 https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB |
+            gpg --dearmor | sudo tee /usr/share/keyrings/oneapi-archive-keyring.gpg >/dev/null
+          echo 'deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main' |
+            sudo tee /etc/apt/sources.list.d/oneAPI.list
+          packages+=(intel-oneapi-ipp-devel)
+        fi
+        sudo apt-get update
+        cd "$RUNNER_TEMP"
+        mkdir -p apt-archives
+        printf '%s\n' "${packages[@]}" > apt-packages
+        apt-get -o Dir::Cache::archives="$PWD/apt-archives" --print-uris -y install "${packages[@]}" |
+          awk '$2 ~ /\.deb$/ {print $2}' | sort -u > apt-files
+        echo "prefix=apt-v1-$(lsb_release -rs)-$RUNNER_ARCH-" >> "$GITHUB_OUTPUT"
+        echo "digest=$(sha256sum apt-files | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Linux packages
+      uses: actions/cache@v5
+      with:
+        path: ${{ runner.temp }}/apt-archives/*.deb
+        key: ${{ steps.apt.outputs.prefix }}${{ steps.apt.outputs.digest }}
+        restore-keys: ${{ steps.apt.outputs.prefix }}
+
+    - name: Install Linux packages
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        # Drop superseded packages restored by a prefix match before saving a new cache.
+        for file in apt-archives/*.deb; do
+          if [[ -f "$file" ]] && ! grep -Fxq -- "${file##*/}" apt-files; then
+            rm -- "$file"
+          fi
+        done
+        mapfile -t packages < apt-packages
+        sudo apt-get -o Dir::Cache::archives="$PWD/apt-archives" -o APT::Keep-Downloaded-Packages=true install -y "${packages[@]}"
+        sudo /usr/bin/Xvfb "$DISPLAY" &

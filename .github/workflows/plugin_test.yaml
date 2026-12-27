@@ -141,20 +141,9 @@ jobs:
       run: nuget install intelipp.static.win-x64 -Version $env:IPP_VERSION -NonInteractive
 
     ### linux
-    - name: Install JUCE dependencies (Linux)
+    - name: Install Linux dependencies
       if: runner.os == 'Linux'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev xvfb ninja-build
-        sudo /usr/bin/Xvfb $DISPLAY &
-
-    - name: Install IPP (Linux x64)
-      if: runner.os == 'Linux' && runner.arch == 'X64'
-      run: |
-        wget -O- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/oneapi-archive-keyring.gpg > /dev/null
-        echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" | sudo tee /etc/apt/sources.list.d/oneAPI.list
-        sudo apt-get update
-        sudo apt-get install -y intel-oneapi-ipp-devel
+      uses: ./.github/actions/linux-dependencies
 
     ### macos
     - name: Install Dependencies
