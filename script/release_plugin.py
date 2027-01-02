@@ -103,7 +103,7 @@ def main():
 
     print(f"--- Release {target} @ {version} ---")
 
-    tag = f"{target}@{version}"
+    tag = f"{target}-{version}"
 
     # 更新版本来源，CI 会基于这次提交构建产物。
     update_version_json(target, version, tag)
@@ -121,7 +121,7 @@ def main():
             str(cmake_file.relative_to(ROOT)),
         ]
     )
-    run_git_commit(["git", "commit", "-m", f"release {target}@{version}"])
+    run_git_commit(["git", "commit", "-m", f"release {tag}"])
     run(["git", "tag", tag])
     run(["git", "push"])
     run(["git", "push", "--tags"])

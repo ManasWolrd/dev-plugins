@@ -1,5 +1,5 @@
 # copy from ZL-Audio/ZLEqualizer
-name: pluginval Test
+name: Pluginval Test
 
 on:
   push:
@@ -73,7 +73,7 @@ jobs:
       if: steps.extract.outputs.plugin_name != ''
       shell: bash
       run: |
-        FOLDER=$(python script/action_name.py "${{ steps.extract.outputs.plugin_name }}@0.0.0" folder) || {
+        FOLDER=$(python script/action_name.py "${{ steps.extract.outputs.plugin_name }}-0.0.0" folder) || {
           echo "Unknown plugin name '${{ steps.extract.outputs.plugin_name }}', skipping CI"
           echo "run_tests=false" >> "$GITHUB_OUTPUT"
           exit 0

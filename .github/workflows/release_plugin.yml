@@ -1,4 +1,4 @@
-name: Release
+name: Release Plugin
 
 permissions:
   contents: write
@@ -14,7 +14,7 @@ on:
         required: true
   push:
     tags:
-    - "*@*"
+    - "*-*"
 
 env:
   BUILD_TYPE: Release
@@ -42,7 +42,7 @@ jobs:
       id: parse
       run: |
         if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          TAG="${{ inputs.plugin_name }}@${{ inputs.plugin_version }}"
+          TAG="${{ inputs.plugin_name }}-${{ inputs.plugin_version }}"
         else
           TAG="${{ github.ref_name }}"
         fi

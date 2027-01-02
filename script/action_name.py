@@ -4,11 +4,11 @@ from names import folder_for, resolve
 
 
 def parse_tag(tag: str) -> tuple[str, str]:
-    """从 tag 字符串 'PluginName@version' 中解析插件名和版本。"""
-    parts = tag.split("@")
+    """从 tag 字符串 'PluginName-version' 中解析插件名和版本。"""
+    parts = tag.split("-", 1)
     if len(parts) != 2 or not parts[0] or not parts[1]:
         print(
-            f"Error: invalid tag format '{tag}'. Expected 'Name@version'",
+            f"Error: invalid tag format '{tag}'. Expected 'Name-version'",
             file=sys.stderr,
         )
         sys.exit(1)
