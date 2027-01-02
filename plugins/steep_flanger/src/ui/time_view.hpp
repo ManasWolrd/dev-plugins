@@ -13,7 +13,7 @@ public:
     void paint(juce::Graphics& g) override;
 
     void mouseDown(const juce::MouseEvent& e) override {
-        if (!display_waveform_) return;
+        if (!display_waveform_ || iir_) return;
         mouseDrag(e);
     }
 
@@ -24,6 +24,11 @@ public:
     // -------------------- time coeffs --------------------
     void SetDisplayWaveform(bool display) {
         display_waveform_ = display;
+        repaint();
+    }
+
+    void SetIir(bool iir) {
+        iir_ = iir;
         repaint();
     }
 
@@ -40,6 +45,7 @@ private:
     SteepFlangerAudioProcessor& p_;
     std::array<float, global::kMaxCoeffLen + 1> coeff_buffer_{};
     bool display_waveform_{true};
+    bool iir_{false};
 
     friend class SpectralView;
 };

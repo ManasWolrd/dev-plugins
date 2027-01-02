@@ -22,6 +22,15 @@ void TimeView::paint(juce::Graphics& g) {
     g.fillRect(b);
 
     g.reduceClipRegion(b);
+
+    if (iir_) {
+        // In IIR mode the FIR coefficient response is not used, show a hint instead.
+        g.setColour(ui::light_foreground);
+        g.setFont(juce::Font{juce::FontOptions{}.withHeight(12)});
+        g.drawText("IIR mode: time response not displayed", b, juce::Justification::centred);
+        return;
+    }
+
     // 绘制实际使用的，如果是mouseUp后就是实际的
     g.setColour(ui::chart_line);
     float lasty = juce::jmap(coeff_buffer_[0], -1.0f, 1.0f, bf.getBottom(), bf.getY());
@@ -63,7 +72,7 @@ void TimeView::paint(juce::Graphics& g) {
 }
 
 void TimeView::mouseDrag(const juce::MouseEvent& e) {
-    if (!display_waveform_) return;
+    if (!display_waveform_ || iir_) return;
 
     // 获取图表bound
     auto b = getLocalBounds();
@@ -104,7 +113,7 @@ void TimeView::RepaintTimeAndSpectralView() {
 }
 
 void TimeView::mouseUp(const juce::MouseEvent& e) {
-    if (!display_waveform_) return;
+    if (!display_waveform_ || iir_) return;
 
     std::ignore = e;
     SendCoeffs();

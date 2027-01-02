@@ -207,6 +207,7 @@ void PluginUi::SetIirMode(bool is_iir) {
     coeff_len_.label.setText(is_iir ? "N.filter" : "steep", juce::dontSendNotification);
     side_lobe_.label.setText(is_iir ? "ripple" : "sidelobe", juce::dontSendNotification);
 
+    timeview_.SetIir(is_iir);
     spectralview_.SetIir(is_iir);
     spectralview_.DrawIirResponce();
 }
