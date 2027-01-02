@@ -1,6 +1,6 @@
 # VitalChorus
 
-## Unreleased
+## 0.2.1
 
 - Improved the feedback low-pass filter so its −3 dB point matches the cutoff and its high-frequency response more closely follows the analog filter.
 - Changed the LFO to use a mode selector (free, tempo, triple, or dot) and discrete divisions from `0` to `1/16`. Smaller divisions run faster. At 120 BPM, `1/16` runs at 8 Hz.
