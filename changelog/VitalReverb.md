@@ -1,6 +1,6 @@
 # VitalReverb
 
-## Unreleased
+## 0.2.7
 
 - Added tooltips explaining that `cut` and `flat` only work when `freeze` is on.
 - Changed the Edit Color panel to preview colors live, offer built-in presets, and set text and chart background colors separately. Existing color settings migrate automatically.
